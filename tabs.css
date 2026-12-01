@@ -1,0 +1,7 @@
+#head { gap: 12px; }
+#tabs { display: flex; gap: 6px; margin-left: auto; overflow-x: auto; scrollbar-width: none; flex: 0 1 auto; }
+#tabs::-webkit-scrollbar { display: none; }
+#tabs a { color: #fff; text-decoration: none; font: 800 14px "Segoe UI", system-ui, sans-serif; padding: 8px 14px; border-radius: 12px; background: rgba(255,255,255,.14); white-space: nowrap; }
+#tabs a.on { background: #F2994A; box-shadow: 0 3px 0 #C97A30; }
+#tabs a.soon { opacity: .45; pointer-events: none; }
+@media (max-width: 760px) { #head .ttl { display: none; } #head img { height: 34px; } #tabs { margin-left: 0; flex: 1; } #tabs a { padding: 7px 10px; font-size: 13px; } }
