@@ -1105,7 +1105,7 @@ $("fclose").onclick = closeFormulas;
 
 // ---------------------------------------------------------------- 📐 конструктор задач (статика): окно поверх доски, готовый рисунок попадает на доску картинкой
 function openStatics() {
-  $("fframe").src = "statics.html?embed=1"; $("fview").style.display = "flex";
+  $("fframe").src = "constructor.html?embed=1"; $("fview").style.display = "flex";
   try { if (tg && tg.BackButton) { tg.BackButton.show(); tg.BackButton.onClick(closeFormulas); } } catch (e) {}
 }
 $("stBtn").onclick = () => { if (!online) { toast("Нет связи с сервером"); return; } openStatics(); };

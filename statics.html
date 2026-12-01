@@ -59,11 +59,12 @@
       #bar { overflow-x: auto; flex-wrap: nowrap; } .tb .t { display: none; }
       #side { padding: 10px; } #catbox img { width: 64px; } #catbox .bubble { margin-bottom: 12px; font-size: 12px; }
     }
+      .back { color: #fff; text-decoration: none; font-weight: 800; font-size: 14px; background: rgba(255,255,255,.14); border-radius: 12px; padding: 7px 12px; margin-left: auto; white-space: nowrap; }
   </style>
 </head>
 <body>
 <div id="app">
-  <div id="head"><img src="logo.png" alt="@WattsonEdu_Bot"><div class="ttl">Конструктор задач<small>статика: грузы, блоки, рычаги, пружины</small></div></div>
+  <div id="head"><img src="logo.png" alt="@WattsonEdu_Bot"><div class="ttl">Конструктор задач<small>статика: грузы, блоки, рычаги, пружины</small></div><a class="back" id="back" href="constructor.html">← Все предметы</a></div>
   <div id="bar">
     <button class="tb on" data-tool="select" title="Выбрать и двигать (V)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path class="fl" d="M6 3l12 8.5-5.5 1.3 3 5.7-2.4 1.2-3-5.7L6 17z" fill="#d9e4f7"/></svg><span class="t">Выбрать</span></button>
     <div class="sep"></div>
@@ -114,5 +115,6 @@
 <div id="toast"></div>
 <script src="statics.js?v=5"></script>
 <script src="statics_sim.js?v=5"></script>
+<script>document.getElementById("back").href = "constructor.html" + location.search;</script>
 </body>
 </html>

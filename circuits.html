@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Конструктор задач: электрические цепи</title>
+  <script>if (!/[?&]embed=1/.test(location.search)) document.write('<script src="https://telegram.org/js/telegram-web-app.js"></' + 'script>');</script>
+  <link rel="stylesheet" href="constructor.css?v=1">
+</head>
+<body>
+<div id="app">
+  <div id="head"><img src="logo.png" alt="@WattsonEdu_Bot"><div class="ttl">Конструктор задач<small>электрические цепи: источник, резисторы, лампы, приборы</small></div><a class="back" id="back" href="constructor.html">← Все предметы</a></div>
+  <div id="bar">
+    <button class="tb on" data-tool="select" title="Выбрать и двигать"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path class="fl" d="M6 3l12 8.5-5.5 1.3 3 5.7-2.4 1.2-3-5.7L6 17z" fill="#d9e4f7"/></svg><span class="t">Выбрать</span></button>
+    <div class="sep"></div>
+    <button class="tb" data-tool="wire" title="Провод: проведи от точки до точки"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V8h16"/><circle cx="4" cy="18" r="1.6" fill="#fff"/><circle cx="20" cy="8" r="1.6" fill="#fff"/></svg><span class="t">Провод</span></button>
+    <button class="tb" data-tool="bat" title="Источник (ЭДС)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linecap="round"><path d="M2 12h7M15 12h7"/><path d="M9 6v12" stroke-width="3.4"/><path d="M15 3.5v17" stroke-width="2"/></svg><span class="t">Источник</span></button>
+    <button class="tb" data-tool="res" title="Резистор"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12h3M19 12h3"/><rect class="fl" x="5" y="8" width="14" height="8" rx="1.5" fill="#fff"/></svg><span class="t">Резистор</span></button>
+    <button class="tb" data-tool="lamp" title="Лампа"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12h3.5M18.5 12H22"/><circle class="fl" cx="12" cy="12" r="6.5" fill="#fff3c4"/><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg><span class="t">Лампа</span></button>
+    <button class="tb" data-tool="sw" title="Ключ (выключатель)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linecap="round"><path d="M2 16h5M17 16h5"/><path d="M7 16l9-7"/><circle cx="7" cy="16" r="1.4" fill="#fff"/><circle cx="17" cy="16" r="1.4" fill="#fff"/></svg><span class="t">Ключ</span></button>
+    <button class="tb" data-tool="amp" title="Амперметр"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linecap="round"><path d="M2 12h3.5M18.5 12H22"/><circle class="fl" cx="12" cy="12" r="6.5" fill="#fff"/><path d="M9.5 15l2.5-7 2.5 7M10.4 13h3.2" stroke-width="1.7"/></svg><span class="t">Амперметр</span></button>
+    <button class="tb" data-tool="volt" title="Вольтметр"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linecap="round"><path d="M2 12h3.5M18.5 12H22"/><circle class="fl" cx="12" cy="12" r="6.5" fill="#fff"/><path d="M9.2 9l2.8 6.5L14.8 9" stroke-width="1.7"/></svg><span class="t">Вольтметр</span></button>
+    <div class="sep"></div>
+    <button class="tb" id="undo" title="Отменить (Ctrl+Z)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 7"/></svg></button>
+    <button class="tb" id="redo" title="Повторить (Ctrl+Shift+Z)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 000 7"/></svg></button>
+    <button class="tb" id="clear" title="Очистить всё"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="fl" d="M6 8h12l-1 12H7z" fill="#f4b8bb"/><path d="M4 8h16M10 8V5h4v3"/></svg></button>
+    <div class="sep"></div>
+    <button class="tb" id="simBtn" title="Включить цепь: токи и напряжения"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linejoin="round"><path class="fl" d="M7 4.5l13 7.5-13 7.5z" fill="#8db78a"/></svg><svg class="ic st" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linejoin="round"><rect class="fl" x="6" y="6" width="12" height="12" rx="2.5" fill="#f4b8bb"/></svg><span class="t">Опыт</span></button>
+    <div class="sep"></div>
+    <select id="presets" title="Готовые примеры"><option value="">Примеры…</option></select>
+  </div>
+  <div id="stage"><canvas id="cv"></canvas><div id="catbox"><div class="bubble"><span id="hint"></span></div><img src="cat.png" alt=""></div></div>
+  <div id="side">
+    <h3 class="nsim">Свойства</h3>
+    <div id="props" class="nsim"></div>
+    <h3 class="isim">Измерения в опыте</h3>
+    <div id="forces" class="isim"></div>
+    <h3>Общее</h3>
+    <div class="fld"><label for="showV">Показывать токи и напряжения в опыте</label><input type="checkbox" id="showV" checked></div>
+    <div class="fld"><label for="capt">«Дано» под рисунком</label><input type="checkbox" id="capt" checked></div>
+    <h3 class="nsim">Дано</h3>
+    <div id="given" class="nsim"></div>
+    <div class="row">
+      <button class="btn" id="toBoard" style="display:none">На доску</button>
+      <button class="btn ghost" id="save">Скачать PNG</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<style>#simBtn.on .ic:not(.st), #simBtn:not(.on) .st { display: none; }</style>
+<script>document.getElementById('back').href = 'constructor.html' + location.search;</script>
+<script src="circuits.js?v=1"></script>
+</body>
+</html>
