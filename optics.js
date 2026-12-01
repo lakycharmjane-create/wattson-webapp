@@ -310,3 +310,5 @@ if (EMBED) {
 try { const s = lsGet("optics_scene"); if (s) { const d = JSON.parse(s); if (d && Array.isArray(d.parts)) scene = d; } } catch (e) {}
 resize(); commit(); setTool("select"); requestAnimationFrame(render);
 window.__optics = { get scene() { return scene; }, compute, PRESETS, exportCanvas, givenLines };
+
+window.applyScheme = (d) => { scene = d.scene; sel = null; commit(); };

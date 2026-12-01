@@ -654,3 +654,12 @@ if (EMBED) {
 try { const s = lsGet("statics_scene"); if (s) { const d = JSON.parse(s); if (d && Array.isArray(d.objs)) scene = migrate(Object.assign(scene, d)); } } catch (e) {}
 resize(); commit(); syncUI(); requestAnimationFrame(render);
 window.__statics = { get scene() { return scene; }, exportCanvas, givenLines, PRESETS, sim, setSim, addObj, addConn, inclineGeom };
+
+window.applyScheme = (d) => { if (sim.on) setSim(false); scene.objs = []; scene.conns = []; sel = null; const ids = {};
+  for (const st of d.recipe || []) {
+    const ref = (r) => (Array.isArray(r) ? { id: ids[r[0]].id, k: String(r[1]) } : r);
+    if (st.op === "obj") { const ex = Object.assign({}, st.extra || {}); if (ex.to && typeof ex.to.id === "string" && ex.to.id[0] === "@") ex.to = { id: ids[ex.to.id.slice(1)].id, k: ex.to.k }; const o = addObj(st.t, st.x || 0, st.y || 0, ex); if (st.as) ids[st.as] = o; }
+    else if (st.op === "conn") addConn(st.kind, ref(st.a), ref(st.b), st.extra || {});
+    else if (st.op === "spring") addSpring(ref(st.a), ref(st.b), st.extra || {});
+  }
+  commit(); syncUI(); };

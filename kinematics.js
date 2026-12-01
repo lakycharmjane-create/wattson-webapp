@@ -283,3 +283,5 @@ if (EMBED) {
 try { const s = lsGet("kin_scene"); if (s) { const d = JSON.parse(s); if (d && Array.isArray(d.bodies)) { scene = Object.assign(scene, d); scene.t = 0; } } } catch (e) {}
 resize(); commit(); requestAnimationFrame(render);
 window.__kin = { get scene() { return scene; }, PRESETS, meetings, projCalc, exportCanvas };
+
+window.applyScheme = (d) => { scene = Object.assign({ mode: "line", bodies: [], seq: 99, T: 10, t: 0, g: 10, graph: "x", proj: { v0: 20, ang: 45, h0: 0 } }, d.scene); scene.t = 0; sel = null; commit(); };

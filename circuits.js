@@ -322,3 +322,5 @@ if (EMBED) {
 try { const s = lsGet("circuits_scene"); if (s) { const d = JSON.parse(s); if (d && Array.isArray(d.parts)) scene = d; } } catch (e) {}
 resize(); commit(); setTool("select"); requestAnimationFrame(render);
 window.__circuits = { get scene() { return scene; }, solve, PRESETS, setSim, exportCanvas, givenLines };
+
+window.applyScheme = (d) => { scene = d.scene; sel = null; commit(); };

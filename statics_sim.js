@@ -22,7 +22,7 @@ function mkBody(o) {
   } else if (o.type === "pulley" && o.mount === "free") { B.m = massOf(o); B.im = 1 / B.m; B.grav = !o.weightless; }
   else if (o.type === "beam") {
     const L = o.len * M_PX, f = comOf(o) / o.len, P = beamPt(o, f), d = (comOf(o) - o.len / 2) * M_PX;
-    B.x = P.x; B.y = P.y; B.th = o.angle * Math.PI / 180; B.th0 = B.th; B.m = massOf(o); B.im = 1 / B.m; B.iI = o.clamp ? 0 : 12 / (B.m * (L * L + 12 * d * d)); B.grav = !o.weightless;
+    B.x = P.x; B.y = P.y; B.th = o.angle * Math.PI / 180; B.th0 = B.th; B.m = o.weightless ? 20 : massOf(o); B.im = 1 / B.m; B.iI = o.clamp ? 0 : 12 / (B.m * (L * L + 12 * d * d)); B.grav = !o.weightless;
     B.cps = [{ loc: { x: -comOf(o) * M_PX, y: 0 }, rad: 0 }, { loc: { x: (o.len - comOf(o)) * M_PX, y: 0 }, rad: 0 }];
   }
   return B;
