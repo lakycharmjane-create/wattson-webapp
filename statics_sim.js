@@ -280,7 +280,7 @@ function buildInfo() {
   sim.info = L.join("\n"); const el = $("forces"); if (el && el.textContent !== sim.info) el.textContent = sim.info;
 }
 function pill(c, s, x, y, col) {
-  c.font = "700 13px system-ui, sans-serif"; const w = c.measureText(s).width + 12; c.fillStyle = "rgba(255,255,255,.92)"; c.strokeStyle = col; c.lineWidth = 1.5;
+  c.font = "800 13px \"Segoe UI\", system-ui, sans-serif"; const w = c.measureText(s).width + 14; c.fillStyle = "rgba(255,255,255,.96)"; c.strokeStyle = col; c.lineWidth = 2.2;
   c.beginPath(); c.roundRect(x - w / 2, y - 11, w, 22, 8); c.fill(); c.stroke(); text(c, s, x, y, 13, col, "center", true);
 }
 const F_SCALE = 3, F_MIN = 22, F_MAX = 150;
@@ -293,15 +293,15 @@ function simDraw(c) {
   for (const r of sim.ropes) for (const s of r.segs) { const p = wpt(s.a), q = wpt(s.b); if (r.T > 0.05) pill(c, `T = ${fN(r.T)}`, (p.x + q.x) / 2 + 28, (p.y + q.y) / 2, BLUE); }
   for (const r of sim.rods) { const p = wpt(r.a), q = wpt(r.b); if (r.F > 0.05) pill(c, `F = ${fN(r.F)}`, (p.x + q.x) / 2 + 28, (p.y + q.y) / 2, BLUE); }
   for (const s of sim.springs) { const p = wpt(s.a), q = wpt(s.b); if (!(s.src && s.src.dyn)) pill(c, `F = ${fN(Math.abs(s.k * s.ext / M_PX))}`, (p.x + q.x) / 2 + 40, (p.y + q.y) / 2, BLUE); }
-  if (sim.grab) { const p = wpt(sim.grab.t); c.setLineDash([6, 4]); c.strokeStyle = "#fb8c00"; c.lineWidth = 2.5; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(sim.grab.x, sim.grab.y); c.stroke(); c.setLineDash([]); c.fillStyle = "#fb8c00"; c.beginPath(); c.arc(sim.grab.x, sim.grab.y, 6, 0, 6.2832); c.fill(); }
+  if (sim.grab) { const p = wpt(sim.grab.t); c.setLineDash([6, 4]); c.strokeStyle = "#F2994A"; c.lineWidth = 2.5; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(sim.grab.x, sim.grab.y); c.stroke(); c.setLineDash([]); c.fillStyle = "#F2994A"; c.beginPath(); c.arc(sim.grab.x, sim.grab.y, 6, 0, 6.2832); c.fill(); }
   if (!scene.showG) return;
   for (const B of sim.B.values()) {                                 // силы на телах: тяжесть, опора, трение
     if (!B.o || B.im === 0 || !["body", "beam", "pulley"].includes(B.type)) continue;
     const nm = pretty(B.o.name) || (B.type === "pulley" ? "M" : "m");
     if (B.grav) forceArrow(c, B.x, B.y, 0, B.m * scene.g, RED, `${nm}g = ${fN(B.m * scene.g)}`);
     const N = Math.hypot(B.Nv.x, B.Nv.y), Ff = Math.hypot(B.Fv.x, B.Fv.y), cp = B.cpos;
-    if (cp && N > 0.5) forceArrow(c, cp.x, cp.y, B.Nv.x, B.Nv.y, "#2e9a49", `N = ${fN(N)}`);
-    if (cp && Ff > 0.5) forceArrow(c, cp.x, cp.y, B.Fv.x, B.Fv.y, "#fb8c00", `F_тр = ${fN(Ff)}`);
+    if (cp && N > 0.5) forceArrow(c, cp.x, cp.y, B.Nv.x, B.Nv.y, "#6BA368", `N = ${fN(N)}`);
+    if (cp && Ff > 0.5) forceArrow(c, cp.x, cp.y, B.Fv.x, B.Fv.y, "#F2994A", `F_тр = ${fN(Ff)}`);
   }
 }
 // стрелки натяжения рисуем отдельно: нужна сила на конкретном конце нити

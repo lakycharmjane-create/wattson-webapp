@@ -8,7 +8,7 @@ const tg = !EMBED && window.Telegram ? window.Telegram.WebApp : null;
 try { if (tg) { tg.ready(); tg.expand(); } } catch (e) {}
 
 const W = 1000, H = 640, GRID = 10, M_PX = 80, DEG = Math.PI / 180;   // сцена, шаг сетки, пикселей на метр
-const INK = "#2b2f36", FILL = "#dfe9f7", RED = "#e53935", BLUE = "#1c8ef6", PURPLE = "#8e24aa";
+const INK = "#434343", FILL = "#D9E4F7", RED = "#E5484D", BLUE = "#5B8DEF", PURPLE = "#8B5CC8", SEL = "#F2994A", GREEN = "#6BA368";   // палитра @WattsonEdu_Bot
 
 // ---------------------------------------------------------------- сцена
 let scene = { objs: [], conns: [], g: 10, showG: true, capt: true, seq: 1 };
@@ -175,17 +175,21 @@ function givenLines() {
 
 // ---------------------------------------------------------------- рисование
 function arrowTo(c, x0, y0, x1, y1, col, lw = 3) {
-  const a = Math.atan2(y1 - y0, x1 - x0);
-  c.strokeStyle = col; c.fillStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
-  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 - 12 * Math.cos(a - 0.4), y1 - 12 * Math.sin(a - 0.4)); c.lineTo(x1 - 12 * Math.cos(a + 0.4), y1 - 12 * Math.sin(a + 0.4)); c.closePath(); c.fill();
+  const a = Math.atan2(y1 - y0, x1 - x0), hl = 15, bx = x1 - 9 * Math.cos(a), by = y1 - 9 * Math.sin(a);
+  c.save(); c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = lw * 1.3;
+  c.beginPath(); c.moveTo(x0, y0); c.lineTo(bx, by); c.stroke();
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 - hl * Math.cos(a - 0.42), y1 - hl * Math.sin(a - 0.42)); c.lineTo(x1 - hl * Math.cos(a + 0.42), y1 - hl * Math.sin(a + 0.42)); c.closePath(); c.fill(); c.stroke();
+  c.restore();
 }
 function hatch(c, x0, y0, w, dir) {      // штриховка под потолком (dir=-1) или под полом (dir=1)
-  c.strokeStyle = "#8a919c"; c.lineWidth = 1.5; c.beginPath();
+  c.strokeStyle = "#8A8A8A"; c.lineWidth = 2; c.beginPath();
   for (let x = x0 - 10; x < x0 + w; x += 14) { c.moveTo(x + 10, y0); c.lineTo(x, y0 + 12 * dir); }
   c.stroke();
 }
 function text(c, s, x, y, size = 15, col = INK, align = "center", bold = false) {
-  c.font = `${bold ? "700 " : ""}${size}px system-ui, "Segoe UI", Roboto, sans-serif`; c.fillStyle = col; c.textAlign = align; c.textBaseline = "middle"; c.fillText(s, x, y);
+  c.save(); c.font = `${bold ? "800 " : "600 "}${size}px "Segoe UI", system-ui, sans-serif`; c.textAlign = align; c.textBaseline = "middle";
+  if (col !== "#fff" && col !== "#ffffff" && col !== INK) { c.lineJoin = "round"; c.lineWidth = 4; c.strokeStyle = "rgba(255,255,255,.92)"; c.strokeText(s, x, y); }
+  c.fillStyle = col; c.fillText(s, x, y); c.restore();
 }
 const massLabel = (o, dflt) => (o.weightless ? "" : (pretty(o.name) || dflt) + (o.mass != null ? ` = ${fmt(o.mass)} кг` : ""));
 
@@ -201,14 +205,14 @@ function drawConn(c, cn, picked) {
   const [a, b] = e, d = Math.hypot(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / d, uy = (b.y - a.y) / d;
   c.lineCap = "round"; c.lineJoin = "round";
   if (sim.on && sim.temp && sim.temp.c === cn) {                    // тянем за нить: она идёт через точку, за которую держим
-    c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(sim.temp.B.x, sim.temp.B.y); c.lineTo(b.x, b.y); c.stroke();
-    c.fillStyle = "#fb8c00"; c.beginPath(); c.arc(sim.temp.B.x, sim.temp.B.y, 6, 0, 6.2832); c.fill(); return;
+    c.strokeStyle = INK; c.lineWidth = 2.6; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(sim.temp.B.x, sim.temp.B.y); c.lineTo(b.x, b.y); c.stroke();
+    c.fillStyle = "#F2994A"; c.beginPath(); c.arc(sim.temp.B.x, sim.temp.B.y, 6, 0, 6.2832); c.fill(); return;
   }
-  if (picked) { c.strokeStyle = "rgba(28,142,246,.35)"; c.lineWidth = 12; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }
-  c.strokeStyle = cn.kind === "rod" ? "#5b6472" : INK;
-  if (cn.kind === "spring") { c.lineWidth = 2; zigzag(c, a, b, 22, 9, 10); }
+  if (picked) { c.strokeStyle = "rgba(242,153,74,.38)"; c.lineWidth = 15.6; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }
+  c.strokeStyle = cn.kind === "rod" ? "#6B6B72" : INK;
+  if (cn.kind === "spring") { c.lineWidth = 2.6; zigzag(c, a, b, 22, 9, 10); }
   else {
-    c.lineWidth = cn.kind === "rod" ? (cn.weightless ? 5 : 9) : (cn.weightless ? 1.8 : 4.5);
+    c.lineWidth = cn.kind === "rod" ? (cn.weightless ? 6.5 : 11.7) : (cn.weightless ? 2.3 : 5.9);
     if (cn.kind === "thread" && !cn.inextensible) c.setLineDash([7, 4]);
     const slack = sim.on ? slackOf(cn) : 0;
     c.beginPath(); c.moveTo(a.x, a.y);
@@ -224,15 +228,15 @@ function drawConn(c, cn, picked) {
 function drawSpring(c, o, picked) {
   const { a, b } = springEnds(o), d = Math.hypot(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / d, uy = (b.y - a.y) / d;
   c.lineCap = "round"; c.lineJoin = "round";
-  if (picked) { c.strokeStyle = "rgba(28,142,246,.35)"; c.lineWidth = 14; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }
-  c.strokeStyle = INK; c.lineWidth = o.weightless ? 2 : 3.2;
+  if (picked) { c.strokeStyle = "rgba(242,153,74,.38)"; c.lineWidth = 18.2; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }
+  c.strokeStyle = INK; c.lineWidth = o.weightless ? 2.6 : 4.2;
   if (o.dyn) {                                                     // динамометр: трубка со шкалой и стрелкой-показанием
     const hook = Math.min(16, d / 5), p0 = { x: a.x + ux * hook, y: a.y + uy * hook }, p1 = { x: b.x - ux * hook, y: b.y - uy * hook }, L = Math.hypot(p1.x - p0.x, p1.y - p0.y), ang = Math.atan2(uy, ux);
     c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(p0.x, p0.y); c.moveTo(p1.x, p1.y); c.lineTo(b.x, b.y); c.stroke();
     c.save(); c.translate((p0.x + p1.x) / 2, (p0.y + p1.y) / 2); c.rotate(ang);
-    c.fillStyle = "#f4f6fa"; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.roundRect(-L / 2, -13, L, 26, 6); c.fill(); c.stroke();
-    c.lineWidth = 1.2; c.beginPath(); for (let i = 1; i < 8; i++) { const x = -L / 2 + L * i / 8; c.moveTo(x, -13); c.lineTo(x, i % 2 ? -5 : -8); } c.stroke();
-    const rd = sim.on && o.read != null ? o.read : null, frac = rd != null && o.k > 0 ? Math.min(1, rd / (o.k * 1.5)) : 0.25; c.strokeStyle = RED; c.lineWidth = 3; c.beginPath(); c.moveTo(-L / 2 + L * frac, -13); c.lineTo(-L / 2 + L * frac, 13); c.stroke();
+    c.fillStyle = "#FFFFFF"; c.strokeStyle = INK; c.lineWidth = 2.6; c.beginPath(); c.roundRect(-L / 2, -13, L, 26, 6); c.fill(); c.stroke();
+    c.lineWidth = 1.6; c.beginPath(); for (let i = 1; i < 8; i++) { const x = -L / 2 + L * i / 8; c.moveTo(x, -13); c.lineTo(x, i % 2 ? -5 : -8); } c.stroke();
+    const rd = sim.on && o.read != null ? o.read : null, frac = rd != null && o.k > 0 ? Math.min(1, rd / (o.k * 1.5)) : 0.25; c.strokeStyle = RED; c.lineWidth = 3.9; c.beginPath(); c.moveTo(-L / 2 + L * frac, -13); c.lineTo(-L / 2 + L * frac, 13); c.stroke();
     c.restore();
     const lab = rd != null ? `${fmt(+rd.toFixed(1))} Н` : "F"; text(c, lab, (a.x + b.x) / 2 + (-uy) * 26, (a.y + b.y) / 2 + ux * 26, 15, RED, "center", true);
   } else {
@@ -240,73 +244,73 @@ function drawSpring(c, o, picked) {
     const lab = [o.name ? pretty(o.name) : "", o.k != null ? `k = ${fmt(o.k)} Н/м` : "k", !o.weightless ? (o.mass != null ? `${fmt(o.mass)} кг` : "") : ""].filter(Boolean).join(", ");
     text(c, lab, (a.x + b.x) / 2 + (-uy) * 22 + 6, (a.y + b.y) / 2 + ux * 22, 14, INK, "left");
   }
-  for (const p of [a, b]) { c.fillStyle = "#fff"; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.arc(p.x, p.y, 4, 0, 6.2832); c.fill(); c.stroke(); }
+  for (const p of [a, b]) { c.fillStyle = "#fff"; c.strokeStyle = INK; c.lineWidth = 2.6; c.beginPath(); c.arc(p.x, p.y, 4, 0, 6.2832); c.fill(); c.stroke(); }
 }
 
 function drawObj(c, o, picked) {
   c.lineCap = "round"; c.lineJoin = "round";
   if (o.type === "hand") {
-    c.fillStyle = "#ffe3b8"; c.strokeStyle = picked ? BLUE : "#fb8c00"; c.lineWidth = picked ? 3.5 : 2.5; c.beginPath(); c.arc(o.x, o.y, 17, 0, 6.2832); c.fill(); c.stroke(); text(c, "✋", o.x, o.y + 1, 18);
+    c.fillStyle = "#FDEBD6"; c.strokeStyle = picked ? SEL : "#F2994A"; c.lineWidth = picked ? 4.5 : 3.2; c.beginPath(); c.arc(o.x, o.y, 17, 0, 6.2832); c.fill(); c.stroke(); text(c, "✋", o.x, o.y + 1, 18);
   } else if (o.type === "ceil" || o.type === "floor") {
-    c.fillStyle = "#cfd4dc"; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.rect(o.x - o.w / 2, o.y - 7, o.w, 14); c.fill(); c.stroke();
+    c.fillStyle = "#E3E4E9"; c.strokeStyle = INK; c.lineWidth = 2.6; c.beginPath(); c.rect(o.x - o.w / 2, o.y - 7, o.w, 14); c.fill(); c.stroke();
     hatch(c, o.x - o.w / 2, o.type === "ceil" ? o.y - 7 : o.y + 7, o.w, o.type === "ceil" ? -1 : 1);
-    if (picked) { c.strokeStyle = BLUE; c.lineWidth = 3; c.strokeRect(o.x - o.w / 2 - 3, o.y - 10, o.w + 6, 20); }
-    if (o.type === "floor" && o.mu > 0) text(c, `μ = ${fmt(o.mu)}`, o.x + o.w / 2 - 6, o.y + 26, 13, "#7b828d", "right");
+    if (picked) { c.strokeStyle = SEL; c.lineWidth = 3.9; c.strokeRect(o.x - o.w / 2 - 3, o.y - 10, o.w + 6, 20); }
+    if (o.type === "floor" && o.mu > 0) text(c, `μ = ${fmt(o.mu)}`, o.x + o.w / 2 - 6, o.y + 26, 13, "#8A8A8A", "right");
   } else if (o.type === "wall") {
     const s = o.face === "right" ? 1 : -1;
-    c.fillStyle = "#cfd4dc"; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.rect(o.x - 7, o.y - o.h / 2, 14, o.h); c.fill(); c.stroke();
-    c.strokeStyle = "#8a919c"; c.lineWidth = 1.5; c.beginPath(); for (let y = o.y - o.h / 2; y < o.y + o.h / 2; y += 14) { c.moveTo(o.x - 7 * s, y + 4); c.lineTo(o.x - 7 * s - 12 * s, y + 16); } c.stroke();
-    if (picked) { c.strokeStyle = BLUE; c.lineWidth = 3; c.strokeRect(o.x - 10, o.y - o.h / 2 - 3, 20, o.h + 6); }
-    if (o.mu > 0) text(c, `μ = ${fmt(o.mu)}`, o.x + 20 * s, o.y - o.h / 2 - 10, 13, "#7b828d", s > 0 ? "left" : "right");
+    c.fillStyle = "#E3E4E9"; c.strokeStyle = INK; c.lineWidth = 2.6; c.beginPath(); c.rect(o.x - 7, o.y - o.h / 2, 14, o.h); c.fill(); c.stroke();
+    c.strokeStyle = "#8A8A8A"; c.lineWidth = 2; c.beginPath(); for (let y = o.y - o.h / 2; y < o.y + o.h / 2; y += 14) { c.moveTo(o.x - 7 * s, y + 4); c.lineTo(o.x - 7 * s - 12 * s, y + 16); } c.stroke();
+    if (picked) { c.strokeStyle = SEL; c.lineWidth = 3.9; c.strokeRect(o.x - 10, o.y - o.h / 2 - 3, 20, o.h + 6); }
+    if (o.mu > 0) text(c, `μ = ${fmt(o.mu)}`, o.x + 20 * s, o.y - o.h / 2 - 10, 13, "#8A8A8A", s > 0 ? "left" : "right");
   } else if (o.type === "incline") {
     const g = inclineGeom(o);
-    c.fillStyle = "#e4e8ee"; c.strokeStyle = picked ? BLUE : INK; c.lineWidth = picked ? 3.5 : 2.2; c.beginPath(); c.moveTo(g.A.x, g.A.y); c.lineTo(g.apex.x, g.apex.y); c.lineTo(g.C.x, g.C.y); c.closePath(); c.fill(); c.stroke();
-    const s = o.flip ? -1 : 1; c.strokeStyle = "#7b828d"; c.lineWidth = 1.5; c.beginPath(); c.arc(g.A.x, g.A.y, 42, o.flip ? Math.PI : -o.ang * DEG, o.flip ? Math.PI + o.ang * DEG : 0, false); c.stroke();
-    text(c, `${fmt(o.ang)}°`, g.A.x + s * 62, g.A.y - 10, 14, "#7b828d", s > 0 ? "left" : "right"); if (o.mu > 0) text(c, `μ = ${fmt(o.mu)}`, (g.A.x + g.apex.x) / 2 + g.n.x * 24, (g.A.y + g.apex.y) / 2 + g.n.y * 24, 13, "#7b828d");
+    c.fillStyle = "#EEF0F6"; c.strokeStyle = picked ? SEL : INK; c.lineWidth = picked ? 4.5 : 2.9; c.beginPath(); c.moveTo(g.A.x, g.A.y); c.lineTo(g.apex.x, g.apex.y); c.lineTo(g.C.x, g.C.y); c.closePath(); c.fill(); c.stroke();
+    const s = o.flip ? -1 : 1; c.strokeStyle = "#8A8A8A"; c.lineWidth = 2; c.beginPath(); c.arc(g.A.x, g.A.y, 42, o.flip ? Math.PI : -o.ang * DEG, o.flip ? Math.PI + o.ang * DEG : 0, false); c.stroke();
+    text(c, `${fmt(o.ang)}°`, g.A.x + s * 62, g.A.y - 10, 14, "#8A8A8A", s > 0 ? "left" : "right"); if (o.mu > 0) text(c, `μ = ${fmt(o.mu)}`, (g.A.x + g.apex.x) / 2 + g.n.x * 24, (g.A.y + g.apex.y) / 2 + g.n.y * 24, 13, "#8A8A8A");
   } else if (o.type === "body") {
     const sh = o.shape || "box";
     if (sh === "point") {
-      c.fillStyle = o.weightless ? "#fff" : INK; c.strokeStyle = picked ? BLUE : INK; c.lineWidth = picked ? 3.5 : 2.2; c.beginPath(); c.arc(o.x, o.y, 7, 0, 6.2832); c.fill(); c.stroke();
+      c.fillStyle = o.weightless ? "#fff" : INK; c.strokeStyle = picked ? SEL : INK; c.lineWidth = picked ? 4.5 : 2.9; c.beginPath(); c.arc(o.x, o.y, 7, 0, 6.2832); c.fill(); c.stroke();
       text(c, [pretty(o.name), !o.weightless && o.mass != null ? `${fmt(o.mass)} кг` : ""].filter(Boolean).join(", "), o.x + 12, o.y - 13, 15, INK, "left", true);
     } else if (sh === "ball") {
-      const r = o.r || 28; c.fillStyle = o.weightless ? "#fff" : FILL; c.strokeStyle = picked ? BLUE : INK; c.lineWidth = picked ? 3.5 : 2.2; if (o.weightless) c.setLineDash([6, 4]);
+      const r = o.r || 28; c.fillStyle = o.weightless ? "#fff" : FILL; c.strokeStyle = picked ? SEL : INK; c.lineWidth = picked ? 4.5 : 2.9; if (o.weightless) c.setLineDash([6, 4]);
       c.beginPath(); c.arc(o.x, o.y, r, 0, 6.2832); c.fill(); c.stroke(); c.setLineDash([]);
       const mt = o.mass != null && !o.weightless ? `${fmt(o.mass)} кг` : ""; text(c, pretty(o.name) || "m", o.x, mt ? o.y - 7 : o.y, 17, INK, "center", true); if (mt) text(c, mt, o.x, o.y + 11, 13);
     } else {
       c.save(); c.translate(o.x, o.y); c.rotate((o.angle || 0) * DEG);
-      c.fillStyle = o.weightless ? "#fff" : FILL; c.strokeStyle = picked ? BLUE : INK; c.lineWidth = picked ? 3.5 : 2.2; if (o.weightless) c.setLineDash([6, 4]);
+      c.fillStyle = o.weightless ? "#fff" : FILL; c.strokeStyle = picked ? SEL : INK; c.lineWidth = picked ? 4.5 : 2.9; if (o.weightless) c.setLineDash([6, 4]);
       c.beginPath(); c.roundRect(-35, -25, 70, 50, 6); c.fill(); c.stroke(); c.setLineDash([]);
       const lab = o.weightless ? pretty(o.name) : (pretty(o.name) || "m"), mt = o.mass != null && !o.weightless ? `${fmt(o.mass)} кг` : "";
       text(c, lab, 0, mt ? -8 : 0, 18, INK, "center", true); if (mt) text(c, mt, 0, 12, 14); c.restore();
     }
   } else if (o.type === "pulley") {
-    if (o.mount === "ceiling") { c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(o.x, o.y); c.lineTo(o.x, o.y - o.r - 26); c.stroke(); c.beginPath(); c.moveTo(o.x - 22, o.y - o.r - 26); c.lineTo(o.x + 22, o.y - o.r - 26); c.stroke(); hatch(c, o.x - 22, o.y - o.r - 26, 44, -1); }
-    c.fillStyle = o.weightless ? "#fff" : "#b9c4d6"; c.strokeStyle = picked ? BLUE : INK; c.lineWidth = o.weightless ? (picked ? 3.5 : 2) : (picked ? 4 : 4.5);
+    if (o.mount === "ceiling") { c.strokeStyle = INK; c.lineWidth = 3.9; c.beginPath(); c.moveTo(o.x, o.y); c.lineTo(o.x, o.y - o.r - 26); c.stroke(); c.beginPath(); c.moveTo(o.x - 22, o.y - o.r - 26); c.lineTo(o.x + 22, o.y - o.r - 26); c.stroke(); hatch(c, o.x - 22, o.y - o.r - 26, 44, -1); }
+    c.fillStyle = o.weightless ? "#fff" : "#C9D8F2"; c.strokeStyle = picked ? SEL : INK; c.lineWidth = o.weightless ? (picked ? 4.5 : 2.6) : (picked ? 5.2 : 5.9);
     c.beginPath(); c.arc(o.x, o.y, o.r, 0, 6.2832); c.fill(); c.stroke();
-    if (o.r2 > 0) { c.lineWidth = 2; c.fillStyle = "#eef1f6"; c.beginPath(); c.arc(o.x, o.y, o.r2, 0, 6.2832); c.fill(); c.stroke(); }
+    if (o.r2 > 0) { c.lineWidth = 2.6; c.fillStyle = "#F6F7FB"; c.beginPath(); c.arc(o.x, o.y, o.r2, 0, 6.2832); c.fill(); c.stroke(); }
     c.fillStyle = INK; c.beginPath(); c.arc(o.x, o.y, o.mount === "free" ? 4 : 7, 0, 6.2832); c.fill();
-    if (o.mount === "axle") { c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.arc(o.x, o.y, 11, 0, 6.2832); c.stroke(); }
+    if (o.mount === "axle") { c.strokeStyle = INK; c.lineWidth = 2.6; c.beginPath(); c.arc(o.x, o.y, 11, 0, 6.2832); c.stroke(); }
     const ml = massLabel(o, "M"); if (ml || o.name) text(c, ml || pretty(o.name), o.x + o.r + 8, o.y - o.r + 4, 14, INK, "left");
   } else if (o.type === "beam") {
     const a = o.angle * DEG, L = o.len * M_PX, th = o.weightless ? 6 : 14;
     const tri = (pos, light) => {                                   // опора-треугольник под точкой
       const p = beamPt(o, Math.max(0, Math.min(1, pos / o.len)));
-      c.fillStyle = light ? "#e4e8ee" : "#cfd4dc"; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(p.x, p.y + 2); c.lineTo(p.x - 20, p.y + 46); c.lineTo(p.x + 20, p.y + 46); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = light ? "#EEF0F6" : "#E3E4E9"; c.strokeStyle = INK; c.lineWidth = 2.6; c.beginPath(); c.moveTo(p.x, p.y + 2); c.lineTo(p.x - 20, p.y + 46); c.lineTo(p.x + 20, p.y + 46); c.closePath(); c.fill(); c.stroke();
       c.beginPath(); c.moveTo(p.x - 34, p.y + 46); c.lineTo(p.x + 34, p.y + 46); c.stroke(); hatch(c, p.x - 34, p.y + 46, 68, 1);
     };
     if (o.pivot != null && !o.clamp) tri(o.pivot, false);
     for (const s of supportsOf(o)) tri(s, true);
-    if (o.pivot != null && o.clamp) { const p = beamPt(o, Math.max(0, Math.min(1, o.pivot / o.len))); c.fillStyle = "#cfd4dc"; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.rect(p.x - 8, p.y - 34, 16, 68); c.fill(); c.stroke(); c.strokeStyle = "#8a919c"; c.lineWidth = 1.5; c.beginPath(); for (let y = p.y - 34; y < p.y + 30; y += 12) { c.moveTo(p.x - 8, y + 4); c.lineTo(p.x - 20, y + 16); } c.stroke(); }
+    if (o.pivot != null && o.clamp) { const p = beamPt(o, Math.max(0, Math.min(1, o.pivot / o.len))); c.fillStyle = "#E3E4E9"; c.strokeStyle = INK; c.lineWidth = 2.6; c.beginPath(); c.rect(p.x - 8, p.y - 34, 16, 68); c.fill(); c.stroke(); c.strokeStyle = "#8A8A8A"; c.lineWidth = 2; c.beginPath(); for (let y = p.y - 34; y < p.y + 30; y += 12) { c.moveTo(p.x - 8, y + 4); c.lineTo(p.x - 20, y + 16); } c.stroke(); }
     c.save(); c.translate(o.x, o.y); c.rotate(a);
-    c.fillStyle = o.weightless ? "#e7ebf1" : "#b9c4d6"; c.strokeStyle = picked ? BLUE : INK; c.lineWidth = picked ? 3.5 : 2;
+    c.fillStyle = o.weightless ? "#EEF0F6" : "#C9D8F2"; c.strokeStyle = picked ? SEL : INK; c.lineWidth = picked ? 4.5 : 2.6;
     c.beginPath(); c.rect(-L / 2, -th / 2, L, th); c.fill(); c.stroke(); c.restore();
     if (o.pivot != null && !o.clamp) { const p = beamPt(o, Math.max(0, Math.min(1, o.pivot / o.len))); c.fillStyle = INK; c.beginPath(); c.arc(p.x, p.y, 4, 0, 6.2832); c.fill(); }
-    if (!o.weightless && o.cm != null) { const p = beamPt(o, Math.max(0, Math.min(1, o.cm / o.len))); c.strokeStyle = RED; c.lineWidth = 2; c.beginPath(); c.moveTo(p.x - 6, p.y - 6); c.lineTo(p.x + 6, p.y + 6); c.moveTo(p.x + 6, p.y - 6); c.lineTo(p.x - 6, p.y + 6); c.stroke(); }
+    if (!o.weightless && o.cm != null) { const p = beamPt(o, Math.max(0, Math.min(1, o.cm / o.len))); c.strokeStyle = RED; c.lineWidth = 2.6; c.beginPath(); c.moveTo(p.x - 6, p.y - 6); c.lineTo(p.x + 6, p.y + 6); c.moveTo(p.x + 6, p.y - 6); c.lineTo(p.x - 6, p.y + 6); c.stroke(); }
     const ml = massLabel(o, "m"), r = beamPt(o, 1); if (ml || o.name) text(c, ml || pretty(o.name), r.x + 8, r.y - 16, 14, INK, "left");
   } else if (o.type === "spring") drawSpring(c, o, picked);
   else if (o.type === "force") {
     const g = forceGeom(o); if (!g) return;
-    if (picked) { c.strokeStyle = "rgba(28,142,246,.35)"; c.lineWidth = 12; c.beginPath(); c.moveTo(g.a.x, g.a.y); c.lineTo(g.b.x, g.b.y); c.stroke(); }
+    if (picked) { c.strokeStyle = "rgba(242,153,74,.38)"; c.lineWidth = 15.6; c.beginPath(); c.moveTo(g.a.x, g.a.y); c.lineTo(g.b.x, g.b.y); c.stroke(); }
     arrowTo(c, g.a.x, g.a.y, g.b.x, g.b.y, PURPLE, 3.5);
     const lab = `${pretty(o.name) || "F"}${o.F > 0 ? ` = ${fmt(o.F)} Н` : ""}`, dx = g.b.x - g.a.x; text(c, lab, g.b.x + (dx >= 0 ? 8 : -8), g.b.y - 12, 15, PURPLE, dx >= 0 ? "left" : "right", true);
   }
@@ -324,6 +328,7 @@ function gravityArrows(c) {
 }
 
 function paint(c, ui) {
+  c.lineJoin = "round"; c.lineCap = "round";
   const picked = (kind, id) => ui && sel && sel.kind === kind && sel.id === id, of = (...t) => scene.objs.filter((o) => t.includes(o.type));
   for (const o of of("incline", "wall", "ceil", "floor")) drawObj(c, o, picked("o", o.id));
   for (const o of of("beam")) drawObj(c, o, picked("o", o.id));
@@ -332,18 +337,18 @@ function paint(c, ui) {
   for (const o of of("pulley")) {
     drawObj(c, o, picked("o", o.id));
     const has = (k) => scene.conns.some((q) => (q.a.id === o.id && q.a.k === k) || (q.b.id === o.id && q.b.k === k));
-    for (const [kl, kr, rad] of [["L", "R", o.r], ["L2", "R2", o.r2]]) if (rad > 0 && has(kl) && has(kr)) { c.strokeStyle = INK; c.lineWidth = 1.8; c.beginPath(); c.arc(o.x, o.y, rad, Math.PI, 2 * Math.PI); c.stroke(); }
+    for (const [kl, kr, rad] of [["L", "R", o.r], ["L2", "R2", o.r2]]) if (rad > 0 && has(kl) && has(kr)) { c.strokeStyle = INK; c.lineWidth = 2.3; c.beginPath(); c.arc(o.x, o.y, rad, Math.PI, 2 * Math.PI); c.stroke(); }
   }
   for (const o of of("body")) drawObj(c, o, picked("o", o.id));
   for (const o of of("force", "hand")) drawObj(c, o, picked("o", o.id));
   if (sim.on && ui) { simTensionArrows(c); simDraw(c); } else if (scene.showG) gravityArrows(c);
-  if (ui && !sim.on && sel && sel.kind === "o") { const o = byId(sel.id); if (o) for (const h of handles(o)) { c.fillStyle = "#fff"; c.strokeStyle = BLUE; c.lineWidth = 2.5; c.beginPath(); c.arc(h.x, h.y, 8, 0, 6.2832); c.fill(); c.stroke(); } }
+  if (ui && !sim.on && sel && sel.kind === "o") { const o = byId(sel.id); if (o) for (const h of handles(o)) { c.fillStyle = "#fff"; c.strokeStyle = SEL; c.lineWidth = 3.9; c.beginPath(); c.arc(h.x, h.y, 8, 0, 6.2832); c.fill(); c.stroke(); } }
   if (ui && (["thread", "rod", "force"].includes(tool) || drag && drag.handle && byId(drag.id) && byId(drag.id).type === "spring")) {      // точки подключения
     for (const o of scene.objs) if (o.type !== "spring" || !drag) for (const a of anchors(o)) {
       const used = pending && pending.id === o.id && pending.k === a.k;
-      c.fillStyle = used ? BLUE : "rgba(28,142,246,.25)"; c.strokeStyle = BLUE; c.lineWidth = 1.5; c.beginPath(); c.arc(a.x, a.y, used ? 7 : 5.5, 0, 6.2832); c.fill(); c.stroke();
+      c.fillStyle = used ? SEL : "rgba(242,153,74,.30)"; c.strokeStyle = SEL; c.lineWidth = 2; c.beginPath(); c.arc(a.x, a.y, used ? 7 : 5.5, 0, 6.2832); c.fill(); c.stroke();
     }
-    if (pending) { const p = anchorPos(pending); if (p) { c.setLineDash([6, 5]); c.strokeStyle = BLUE; c.lineWidth = 2; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(mouse.x, mouse.y); c.stroke(); c.setLineDash([]); } }
+    if (pending) { const p = anchorPos(pending); if (p) { c.setLineDash([6, 5]); c.strokeStyle = SEL; c.lineWidth = 2.6; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(mouse.x, mouse.y); c.stroke(); c.setLineDash([]); } }
   }
 }
 
@@ -363,7 +368,8 @@ function render() {
     dirty = false;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cssW, cssH);
     ctx.setTransform(dpr * S, 0, 0, dpr * S, dpr * OX, dpr * OY);
-    if (!scene.objs.length) text(ctx, "Добавь элементы сверху или выбери пример", W / 2, H / 2, 22, "#9aa1ad");
+    ctx.fillStyle = "#e4e4ea"; for (let gx = 0; gx <= W; gx += 40) for (let gy = 0; gy <= H; gy += 40) { ctx.beginPath(); ctx.arc(gx, gy, 1.7, 0, 6.2832); ctx.fill(); }
+    if (!scene.objs.length) text(ctx, "Добавь элементы сверху или выбери пример", W / 2, H / 2, 22, "#8A8A8A", "center", true);
     paint(ctx, true);
   }
   requestAnimationFrame(render);
@@ -399,15 +405,15 @@ function massFields(o) {
 }
 function renderProps() {
   const o = sel && sel.kind === "o" ? byId(sel.id) : null, cn = sel && sel.kind === "c" ? connById(sel.id) : null;
-  if (!o && !cn) { props.innerHTML = `<div class="empty">Нажми на элемент на рисунке, чтобы задать его характеристики. Чтобы соединить элементы, выбери 🧵 или ➖ и нажми две синие точки. Концы пружины можно приклеить к любой точке — перетащи конец (кружок) на синюю точку.</div>`; return; }
+  if (!o && !cn) { props.innerHTML = `<div class="empty">Нажми на элемент на рисунке, чтобы задать его характеристики. Чтобы соединить элементы, выбери «Нить» или «Стержень» и нажми две оранжевые точки. Концы пружины можно приклеить к любой точке — перетащи конец (кружок) на оранжевую точку.</div>`; return; }
   let h = "";
   if (o) {
     h += `<div class="fld"><b>${typeName(o)}</b></div>`;
-    if (o.type === "hand") h += `<div class="empty">Привяжи к ✋ нить: выбери 🧵, нажми точку на руке и точку на грузе. Потом включи «▶ Опыт» и потяни за руку — увидишь, какая сила нужна.</div>`;
+    if (o.type === "hand") h += `<div class="empty">Привяжи к руке нить: выбери 🧵, нажми точку на руке и точку на грузе. Потом включи «▶ Опыт» и потяни за руку — увидишь, какая сила нужна.</div>`;
     if (o.type === "body") { h += massFields(o); if ((o.shape || "box") === "box") h += fld("Наклон", inpRange("angle", o.angle || 0, -90, 90, 5), `${o.angle || 0}°`); if (o.shape === "point") h += `<div class="empty">Узел — точка, где сходятся нити. Можно сделать невесомой или с массой.</div>`; }
     if (o.type === "pulley") h += fld("Крепление", inpSel("mount", o.mount, [["free", "свободный (подвижный)"], ["axle", "ось закреплена"], ["ceiling", "на кронштейне к потолку"]])) + massFields(o) + fld("Трения нет", inpChk("smooth", o.smooth)) + fld("Радиус", inpRange("r", o.r, 22, 60, 2)) + fld("Ступенчатый (малый радиус)", inpRange("r2", o.r2, 0, Math.max(0, o.r - 8), 2), o.r2 > 0 ? "" : "нет") + (o.mount === "free" ? `<div class="empty">Свободный блок держится только на нитях — как подвижный блок.</div>` : "");
     if (o.type === "beam") h += massFields(o) + (o.weightless ? "" : fld("Центр масс на", inpNum("cm", o.cm, "середина"), "м")) + fld("Длина", inpNum("len", o.len, "4"), "м") + fld(o.clamp ? "Заделка на" : "Шарнир на", inpNum("pivot", o.pivot, "нет"), "м") + (o.pivot != null ? fld("Заделка (не вращается)", inpChk("clamp", o.clamp)) : "") + fld("Опоры снизу, м", inpText("sup", o.sup, "напр. 0,5; 3,5")) + fld("Наклон", inpRange("angle", o.angle, -60, 60, 5), `${o.angle}°`);
-    if (o.type === "spring") h += fld("Динамометр", inpChk("dyn", o.dyn)) + fld("Жёсткость k", inpNum("k", o.k, "не задана"), "Н/м") + fld("Длина без нагрузки", inpNum("l0", o.l0, "как нарисовано"), "м") + massFields(o) + `<div class="empty">Тяни за кружки на концах. Поднеси конец к синей точке другого элемента — пружина приклеится. К концам можно привязывать нити.</div>`;
+    if (o.type === "spring") h += fld("Динамометр", inpChk("dyn", o.dyn)) + fld("Жёсткость k", inpNum("k", o.k, "не задана"), "Н/м") + fld("Длина без нагрузки", inpNum("l0", o.l0, "как нарисовано"), "м") + massFields(o) + `<div class="empty">Тяни за кружки на концах. Поднеси конец к оранжевой точке другого элемента — пружина приклеится. К концам можно привязывать нити.</div>`;
     if (o.type === "force") h += fld("Обозначение", inpText("name", o.name)) + fld("Сила F", inpNum("F", o.F, "не задана"), "Н") + fld("Направление", inpRange("ang", o.ang, 0, 345, 15), `${o.ang}°`) + `<div class="empty">0° — вправо, 90° — вверх. Можно тянуть за кружок на конце стрелки.</div>`;
     if (o.type === "ceil") h += fld("Длина", inpRange("w", o.w, 120, 800, 40));
     if (o.type === "floor") h += fld("Длина", inpRange("w", o.w, 120, 800, 40)) + fld("Трение μ", inpNum("mu", o.mu, "гладкий"));
@@ -458,11 +464,12 @@ function syncUI() {
   const act = document.activeElement; if (!(act && props.contains(act) && act.tagName === "INPUT" && act.type === "text")) renderProps();
   refreshGiven(); hintUpdate(); invalidate();
 }
-const HINTS = { thread: "Нить: нажми две синие точки", rod: "Стержень-связь: нажми две синие точки", force: "Сила: нажми синюю точку, куда её приложить" };
+const HINTS = { thread: "Нить: нажми две оранжевые точки", rod: "Стержень-связь: нажми две оранжевые точки", force: "Сила: нажми синюю точку, куда её приложить" };
 function hintUpdate() {
-  if (sim.on) { $("hint").textContent = "Опыт: тяни за нить, за груз, за пружину или за ✋ мышью или пальцем. Отпустишь — всё продолжит двигаться по законам физики."; return; }
+  if (sim.on) { $("hint").textContent = "Опыт: тяни за нить, за груз, за пружину или за «руку» мышью или пальцем. Отпустишь — всё продолжит двигаться по законам физики."; return; }
   $("hint").textContent = tool === "select" ? (scene.objs.length ? "Перетаскивай элементы. Нажми на элемент — справа его свойства." : "") :
     HINTS[tool] ? (pending ? "Теперь нажми вторую точку (Esc — отмена)" : HINTS[tool]) : "Нажми на рисунок, чтобы поставить элемент";
+  $("hint").parentNode.classList.toggle("none", !$("hint").textContent);
 }
 
 // ---------------------------------------------------------------- ввод
@@ -610,7 +617,7 @@ function bounds() {
 }
 function exportCanvas(maxPx) {
   if (!scene.objs.length) return null;
-  const b = bounds(), bw = b.x1 - b.x0, lines = scene.capt ? givenLines() : [], capH = lines.length ? 26 * lines.length + 38 : 0;
+  const b = bounds(), bw = b.x1 - b.x0, lines = scene.capt ? givenLines() : [], capH = lines.length ? 26 * lines.length + 60 : 0;
   const scale = Math.min(2, maxPx / Math.max(bw, b.y1 - b.y0 + capH)), c = document.createElement("canvas");
   c.width = Math.round(bw * scale); c.height = Math.round((b.y1 - b.y0 + capH) * scale);
   const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
@@ -618,10 +625,13 @@ function exportCanvas(maxPx) {
   const keepSel = sel; sel = null; paint(g, false); sel = keepSel;
   if (lines.length) {
     g.setTransform(scale, 0, 0, scale, 0, 0); const top = b.y1 - b.y0 + 14;
-    g.strokeStyle = "#d0d4da"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(16, top - 8); g.lineTo(bw - 16, top - 8); g.stroke();
-    text(g, "Дано:", 20, top + 10, 18, INK, "left", true);
-    lines.forEach((l, i) => text(g, l, 20, top + 36 + i * 26, 17, INK, "left"));
-    const need = Math.max(...lines.map((l) => g.measureText(l).width)) + 40;   // подпись шире рисунка — расширяем
+    const ph = 26 * lines.length + 40;
+    g.fillStyle = "#FEF1E2"; g.beginPath(); g.roundRect(12, top - 6, bw - 24, ph, 14); g.fill();
+    g.fillStyle = "#F2994A"; g.beginPath(); g.roundRect(12, top - 6, 9, ph, 5); g.fill();
+    const plain = (t, x, y, size, col) => { g.font = `700 ${size}px "Segoe UI", system-ui, sans-serif`; g.fillStyle = col; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(t, x, y); };
+    plain("Дано", 36, top + 14, 18, "#D97C26");
+    lines.forEach((l, i) => plain(l, 36, top + 40 + i * 26, 17, INK));
+    const need = Math.max(...lines.map((l) => g.measureText(l).width)) + 64;   // подпись шире рисунка — расширяем
     if (need > c.width / scale) { const c2 = document.createElement("canvas"); c2.width = Math.round(need * scale); c2.height = c.height; const g2 = c2.getContext("2d"); g2.fillStyle = "#fff"; g2.fillRect(0, 0, c2.width, c2.height); g2.drawImage(c, 0, 0); return c2; }
   }
   return c;
