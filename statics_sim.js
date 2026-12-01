@@ -6,7 +6,7 @@
 // не заданная масса = 1 кг.
 "use strict";
 Object.assign(sim, { B: new Map(), ropes: [], rods: [], springs: [], pins: [], sups: [], forces: [], surfs: [], L0: {}, grab: null, temp: null, hand: null, snap: "", eq: false, info: "", infoAt: 0, notes: [], still: 0 });
-const SUBSTEPS = 24, DT = 1 / 60, FEMA = 0.25, DEPTH = 34;
+const SUBSTEPS = 24, DT = 1 / 60, FEMA = 0.25, DEPTH = 34, VMAX = 1100, OMAX = 14;   // предел скорости (px/с) и вращения (рад/с)
 
 const rotv = (B, l) => { const c = Math.cos(B.th), s = Math.sin(B.th); return { x: c * l.x - s * l.y, y: s * l.x + c * l.y }; };
 const wpt = (t) => { const r = rotv(t.B, t.loc); return { x: t.B.x + r.x, y: t.B.y + r.y, rx: r.x, ry: r.y }; };
@@ -190,6 +190,15 @@ function substep(h) {
   for (const B of dyn) if (B.type === "beam" && B.o.pivot != null && !B.o.clamp) {   // рычаг упирается (в пол, в упор): поворот не больше ±50° от рисунка
     const lim = 50 * Math.PI / 180; if (B.th - B.th0 > lim) { B.th = B.th0 + lim; B.pth = B.th; } else if (B.th - B.th0 < -lim) { B.th = B.th0 - lim; B.pth = B.th; }
   }
+  for (const B of dyn) {                                   // стенки сцены: тело не улетает за рисунок
+    const mx = B.type === "beam" ? 0 : 12, x0 = mx, x1 = W - mx, y0 = mx, y1 = H - mx;
+    if (!Number.isFinite(B.x) || !Number.isFinite(B.y) || !Number.isFinite(B.th)) { B.x = B.px; B.y = B.py; B.th = B.pth; B.vx = B.vy = B.om = 0; }
+    if (B.x < x0) { B.x = x0; B.px = Math.max(B.px, x0); } else if (B.x > x1) { B.x = x1; B.px = Math.min(B.px, x1); }
+    if (B.y < y0) { B.y = y0; B.py = Math.max(B.py, y0); } else if (B.y > y1) { B.y = y1; B.py = Math.min(B.py, y1); }
+    const dxm = B.x - B.px, dym = B.y - B.py, mv = Math.hypot(dxm, dym), cap = VMAX * h;     // предел скорости: нет «ракет» и туннелирования
+    if (mv > cap) { B.px = B.x - dxm * cap / mv; B.py = B.y - dym * cap / mv; }
+    const dth = B.th - B.pth, capw = OMAX * h; if (Math.abs(dth) > capw) B.pth = B.th - Math.sign(dth) * capw;
+  }
   for (const B of dyn) {
     B.vx = (B.x - B.px) / h; B.vy = (B.y - B.py) / h; B.om = (B.th - B.pth) / h;
     const k = Math.exp(-1.0 * h), kw = Math.exp(-2 * h); B.vx *= k; B.vy *= k; B.om *= kw;
@@ -252,11 +261,14 @@ function simDown(p) {
   }
 }
 function simMove(p) {
+  p = { x: Math.max(0, Math.min(W, p.x)), y: Math.max(0, Math.min(H, p.y)) };
   if (sim.hand) { sim.hand.tx = p.x + sim.hand.dx; sim.hand.ty = p.y + sim.hand.dy; }
   if (sim.temp) { sim.temp.tx = p.x; sim.temp.ty = p.y; }
   if (sim.grab) { sim.grab.tx = p.x; sim.grab.ty = p.y; }
 }
-function simUp() { sim.hand = null; sim.grab = null; if (sim.temp) { sim.temp = null; rebuild(); } }
+function simUp() {
+  const rel = sim.grab ? sim.grab.t.B : sim.hand ? sim.hand.B : null; if (rel) { rel.vx *= 0.35; rel.vy *= 0.35; rel.om *= 0.35; }   // отпустил — не бросаем, а мягко отпускаем
+  sim.hand = null; sim.grab = null; if (sim.temp) { sim.temp = null; rebuild(); } }
 
 // ---- силы: панель и стрелки
 const fN = (x) => (Math.abs(x) < 0.05 ? "0" : fmt(+x.toFixed(1))) + " Н";
