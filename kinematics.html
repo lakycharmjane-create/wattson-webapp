@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Конструктор задач: кинематика</title>
+  <script>if (!/[?&]embed=1/.test(location.search)) document.write('<script src="https://telegram.org/js/telegram-web-app.js"></' + 'script>');</script>
+  <link rel="stylesheet" href="constructor.css?v=1">
+</head>
+<body>
+<div id="app">
+  <div id="head"><img src="logo.png" alt="@WattsonEdu_Bot"><div class="ttl">Конструктор задач<small>кинематика: движение, графики, бросок</small></div><a class="back" id="back" href="constructor.html">← Все предметы</a></div>
+  <div id="bar">
+    <select id="mode" title="Тип задачи"><option value="line">Движение по прямой</option><option value="proj">Бросок под углом</option></select>
+    <div class="sep"></div>
+    <button class="tb" id="addB" title="Добавить тело"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect class="fl" x="4" y="10" width="12" height="8" rx="2" fill="#d9e4f7"/><path d="M19 4v6M16 7h6"/></svg><span class="t">Тело</span></button>
+    <div class="sep" data-line="1"></div>
+    <button class="tb" data-graph="x" title="График x(t)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c4 0 6-3 8-8s4-8 8-8"/></svg><span class="t">x(t)</span></button>
+    <button class="tb" data-graph="v" title="График v(t)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18L20 6"/></svg><span class="t">v(t)</span></button>
+    <button class="tb" data-graph="a" title="График a(t)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/></svg><span class="t">a(t)</span></button>
+    <div class="sep" data-line="1"></div>
+    <button class="tb" id="play" title="Запустить движение"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="fl" d="M7 4.5l13 7.5-13 7.5z" fill="#8db78a"/></svg><span class="t">Пуск</span></button>
+    <div class="sep"></div>
+    <button class="tb" id="undo" title="Отменить (Ctrl+Z)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 7"/></svg></button>
+    <button class="tb" id="redo" title="Повторить (Ctrl+Shift+Z)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 000 7"/></svg></button>
+    <button class="tb" id="clear" title="Очистить всё"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#434343" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="fl" d="M6 8h12l-1 12H7z" fill="#f4b8bb"/><path d="M4 8h16M10 8V5h4v3"/></svg></button>
+    <div class="sep"></div>
+    <select id="presets" title="Готовые примеры"><option value="">Примеры…</option></select>
+  </div>
+  <div id="stage"><canvas id="cv"></canvas><div id="catbox"><div class="bubble"><span id="hint"></span></div><img src="cat.png" alt=""></div></div>
+  <div id="side">
+    <h3>Свойства</h3>
+    <div id="props"></div>
+    <h3>Время</h3>
+    <div class="fld"><label>t = <b id="tv">0</b> с</label><input type="range" id="tSlider" min="0" max="1000" value="0" style="width:150px"></div>
+    <h3>Результат</h3>
+    <div id="forces" style="display:block"></div>
+    <h3>Общее</h3>
+    <div class="fld"><label for="showV">Стрелки скорости и ускорения</label><input type="checkbox" id="showV" checked></div>
+    <div class="fld"><label for="capt">«Дано» под рисунком</label><input type="checkbox" id="capt" checked></div>
+    <h3>Дано</h3>
+    <div id="given"></div>
+    <div class="row">
+      <button class="btn" id="toBoard" style="display:none">На доску</button>
+      <button class="btn ghost" id="save">Скачать PNG</button>
+    </div>
+  </div>
+<div id="toast"></div>
+<script src="kinematics.js?v=1"></script>
+<script src="tabs.js?v=3"></script>
+</body>
+</html>
