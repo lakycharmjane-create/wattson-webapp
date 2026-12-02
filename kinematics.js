@@ -17,7 +17,35 @@ let scene = { mode: "line", bodies: [], seq: 1, T: 10, t: 0, g: 10, graph: "x", 
 let sel = null, hist = [], redoS = [], drag = null, playing = false, lastTs = 0;
 const bodyById = (id) => scene.bodies.find((b) => b.id === id);
 const colorOf = (b) => COLORS[scene.bodies.indexOf(b) % COLORS.length];
-const xAt = (b, t) => b.x0 + b.v0 * t + 0.5 * b.a * t * t, vAt = (b, t) => b.v0 + b.a * t;
+// Тело либо равноускоренное (x0, v0, a), либо задано ломаной v(t) по точкам b.pts = [[t, v], ...] (одинаковые t — скачок скорости; до первой точки и после последней скорость постоянна).
+function segAt(p, t) { for (let i = 1; i < p.length; i++) if (t < p[i][0]) return i; return 0; }
+function vAt(b, t) {
+  if (!b.pts) return b.v0 + b.a * t;
+  const p = b.pts, i = segAt(p, t); if (t < p[0][0]) return p[0][1]; if (!i) return p[p.length - 1][1];
+  const [t0, v0] = p[i - 1], [t1, v1] = p[i]; return t1 === t0 ? v1 : v0 + (v1 - v0) * (t - t0) / (t1 - t0);
+}
+function aAt(b, t) {
+  if (!b.pts) return b.a; const p = b.pts, i = segAt(p, t); if (t < p[0][0] || !i) return 0;
+  const [t0, v0] = p[i - 1], [t1, v1] = p[i]; return t1 === t0 ? 0 : (v1 - v0) / (t1 - t0);
+}
+function xAt(b, t) {
+  if (!b.pts) return b.x0 + b.v0 * t + 0.5 * b.a * t * t;
+  const p = b.pts; let x = b.x0, tc = Math.min(0, p[0][0]), vc = p[0][1];
+  if (t <= p[0][0]) return x + p[0][1] * t;
+  x += p[0][1] * p[0][0]; tc = p[0][0];
+  for (let i = 1; i < p.length; i++) {
+    const [t1, v1] = p[i], te = Math.min(t, t1); if (t1 === tc) { vc = v1; continue; }
+    const ve = vc + (v1 - vc) * (te - tc) / (t1 - tc); x += (vc + ve) / 2 * (te - tc);
+    if (t <= t1) return x; tc = t1; vc = v1;
+  }
+  return x + vc * (t - tc);
+}
+// моменты, в которые стоит взять точку при рисовании графика: равномерная сетка + изломы ломаной
+function sampleTimes(b, T, N) {
+  const ts = []; for (let i = 0; i <= N; i++) ts.push(T * i / N);
+  if (b.pts) for (const q of b.pts) if (q[0] > 0 && q[0] < T) ts.push(q[0] - 1e-7, q[0] + 1e-7);
+  return ts.sort((a, c) => a - c);
+}
 
 function addBody(extra) {
   const n = scene.bodies.length + 1;
@@ -59,7 +87,7 @@ function drawScene(c, ui) {
   c.save(); c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(SC.x0 - 20, SC.gy); c.lineTo(SC.x1 + 10, SC.gy); c.stroke();
   const st = niceStep(hi - lo, 9); for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) { const x = sx(v); c.beginPath(); c.moveTo(x, SC.gy); c.lineTo(x, SC.gy + 9); c.stroke(); text(c, tick(v), x, SC.gy + 24, 13, "#6B6B72", "center", true); }
   text(c, "x, м", SC.x1 + 14, SC.gy + 24, 14, INK, "center", true); c.restore();
-  const vmax = Math.max(1e-9, ...scene.bodies.flatMap((b) => [Math.abs(b.v0), Math.abs(vAt(b, scene.T))])), amax = Math.max(1e-9, ...scene.bodies.map((b) => Math.abs(b.a)));
+  const smp = (b) => sampleTimes(b, scene.T, 40), vmax = Math.max(1e-9, ...scene.bodies.flatMap((b) => smp(b).map((q) => Math.abs(vAt(b, q))))), amax = Math.max(1e-9, ...scene.bodies.flatMap((b) => smp(b).map((q) => Math.abs(aAt(b, q)))));
   scene.bodies.forEach((b, i) => {
     const col = colorOf(b);
     for (let k = 0; k <= scene.T + 1e-9; k += scene.T <= 12 ? 1 : scene.T / 10) { const x = sx(xAt(b, k)); c.fillStyle = col; c.globalAlpha = .35; c.beginPath(); c.arc(x, SC.gy - 5, 3.5, 0, 6.2832); c.fill(); c.globalAlpha = 1; }
@@ -70,15 +98,15 @@ function drawScene(c, ui) {
     c.fillStyle = INK; c.beginPath(); c.arc(x - 12, top + 27, 4.5, 0, 6.2832); c.arc(x + 12, top + 27, 4.5, 0, 6.2832); c.fill();
     text(c, b.name, x, top + 13, 16, "#fff", "center", true);
     if ($("showV").checked) {
-      const v = vAt(b, t), a = b.a, yv = top - 8;
+      const v = vAt(b, t), a = aAt(b, t), yv = top - 8;
       if (Math.abs(v) > 1e-6) { const L = Math.max(16, Math.abs(v) / vmax * 110) * Math.sign(v); arrowTo(c, x, yv, x + L, yv, BLUE, 3.5); text(c, "v", x + L + Math.sign(L) * 12, yv - 9, 13, BLUE); }
       if (Math.abs(a) > 1e-6) { const L = Math.max(16, Math.abs(a) / amax * 90) * Math.sign(a), y2 = yv - 12; arrowTo(c, x, y2, x + L, y2, RED, 3.5); text(c, "a", x + L + Math.sign(L) * 12, y2 - 9, 13, RED); }
     }
   });
 }
 function drawGraph(c, ui) {
-  const T = scene.T, g = scene.graph, f = g === "x" ? xAt : g === "v" ? vAt : (b) => b.a, N = 100;
-  let lo = 0, hi = 0; for (const b of scene.bodies) for (let i = 0; i <= N; i++) { const v = f(b, T * i / N); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  const T = scene.T, g = scene.graph, f = g === "x" ? xAt : g === "v" ? vAt : aAt, N = 100;
+  let lo = 0, hi = 0; for (const b of scene.bodies) for (const t of sampleTimes(b, T, N)) { const v = f(b, t); lo = Math.min(lo, v); hi = Math.max(hi, v); }
   if (hi - lo < 1e-6) { hi += 1; lo -= 1; } const pad = (hi - lo) * 0.1; lo -= pad; hi += pad;
   const px = (t) => GR.x0 + t / T * (GR.x1 - GR.x0), py = (v) => GR.y1 - (v - lo) / (hi - lo) * (GR.y1 - GR.y0);
   c.save(); c.strokeStyle = "#e4e4ea"; c.lineWidth = 1.5; c.fillStyle = "#6B6B72";
@@ -92,7 +120,7 @@ function drawGraph(c, ui) {
   text(c, "t, с", GR.x1 + 12, y0 + 16, 14, INK); text(c, g === "x" ? "x, м" : g === "v" ? "v, м/с" : "a, м/с²", GR.x0 + 6, GR.y0 - 18, 14, INK, "left");
   scene.bodies.forEach((b) => {
     c.save(); c.strokeStyle = colorOf(b); c.lineWidth = 4; c.lineJoin = "round"; c.beginPath();
-    for (let i = 0; i <= N; i++) { const t = T * i / N, X = px(t), Y = py(f(b, t)); i ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.stroke();
+    sampleTimes(b, T, N).forEach((t, i) => { const X = px(t), Y = py(f(b, t)); i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.stroke();
     if (ui || true) { const tt = Math.min(scene.t, T), X = px(tt), Y = py(f(b, tt)); c.fillStyle = colorOf(b); c.strokeStyle = "#fff"; c.lineWidth = 3; c.beginPath(); c.arc(X, Y, 7, 0, 6.2832); c.fill(); c.stroke(); }
     c.restore();
   });
@@ -102,6 +130,11 @@ function drawGraph(c, ui) {
 function meetings() {
   const out = [], T = scene.T, B = scene.bodies;
   for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+    if (B[i].pts || B[j].pts) {   // хотя бы одно тело задано ломаной — ищем встречи численно
+      const d = (t) => xAt(B[i], t) - xAt(B[j], t), M = 600; let prev = d(0);
+      for (let k = 1; k <= M; k++) { const t1 = T * k / M, cur = d(t1); if (prev === 0 || prev * cur < 0) { let lo = T * (k - 1) / M, hi = t1; for (let z = 0; z < 40; z++) { const mid = (lo + hi) / 2; (d(lo) * d(mid) <= 0) ? (hi = mid) : (lo = mid); } if (!out.length || out[out.length - 1].i !== i || out[out.length - 1].j !== j || Math.abs(out[out.length - 1].t - hi) > 1e-3) out.push({ i, j, t: hi, x: xAt(B[i], hi) }); } prev = cur; }
+      continue;
+    }
     const A = 0.5 * (B[i].a - B[j].a), Bq = B[i].v0 - B[j].v0, C = B[i].x0 - B[j].x0, roots = [];
     if (Math.abs(A) < 1e-9) { if (Math.abs(Bq) > 1e-9) roots.push(-C / Bq); } else { const D = Bq * Bq - 4 * A * C; if (D >= 0) { roots.push((-Bq + Math.sqrt(D)) / (2 * A)); if (D > 1e-12) roots.push((-Bq - Math.sqrt(D)) / (2 * A)); } }
     for (const t of roots) if (t >= -1e-9 && t <= T + 1e-9) out.push({ i, j, t: Math.max(0, t), x: xAt(B[i], Math.max(0, t)) });
@@ -181,17 +214,29 @@ function renderProps() {
   }
   const b = sel && bodyById(sel);
   if (!b) { el.innerHTML = `<div class="empty">Добавь тела кнопкой «Тело» и нажми на тело, чтобы задать x₀, v₀ и a. Тело можно перетащить по оси. Время листай ползунком или нажми «Пуск». Длительность опыта:</div>` + fld("Время T", inp("T", scene.T), "с"); bindT(el); return; }
+  if (b.pts) {
+    el.innerHTML = `<div class="empty" style="margin-bottom:4px"><b>Тело ${b.name}</b> — скорость задана графиком</div>` + fld("Название", `<input type="text" data-k="name" value="${b.name}" autocomplete="off">`) + fld("Начальная координата x₀", inp("x0", b.x0), "м") + `<div class="fld"><label>Точки графика v(t): «время:скорость»</label><input type="text" data-k="pts" value="${ptsStr(b.pts)}" autocomplete="off"></div><div class="empty">Между точками скорость меняется линейно. Два раза одно время — скачок скорости.</div>` + fld("Время T", inp("T", scene.T), "с") + `<div class="row"><button class="btn red" id="del">Удалить</button></div>`;
+    el.querySelectorAll("input[data-k]").forEach((i) => { const k = i.dataset.k; if (k === "T") return;
+      i.oninput = () => { if (k === "name") b.name = i.value.slice(0, 3); else if (k === "pts") { const q = parsePts(i.value); if (!q) return; b.pts = q; b.v0 = q[0][1]; } else { const v = num(i.value); if (v == null) return; b[k] = v; } invalidate(); refreshGiven(); updateResult(); };
+      i.onchange = () => commit(); });
+    bindT(el); $("del").onclick = () => { scene.bodies = scene.bodies.filter((q) => q.id !== b.id); sel = null; commit(); }; return;
+  }
   el.innerHTML = `<div class="empty" style="margin-bottom:4px"><b>Тело ${b.name}</b></div>` + fld("Название", `<input type="text" data-k="name" value="${b.name}" autocomplete="off">`) + fld("Начальная координата x₀", inp("x0", b.x0), "м") + fld("Начальная скорость v₀", inp("v0", b.v0), "м/с") + fld("Ускорение a", inp("a", b.a), "м/с²") + `<div class="empty">Скорость и ускорение со знаком: минус — против оси x.</div>` + fld("Время T", inp("T", scene.T), "с") + `<div class="row"><button class="btn red" id="del">Удалить</button></div>`;
   el.querySelectorAll("input[data-k]").forEach((i) => { const k = i.dataset.k;
     if (k === "T") return; i.oninput = () => { if (k === "name") { b.name = i.value.slice(0, 3); } else { const v = num(i.value); if (v == null) return; b[k] = v; } invalidate(); refreshGiven(); updateResult(); };
     i.onchange = () => commit(); });
   bindT(el); $("del").onclick = () => { scene.bodies = scene.bodies.filter((q) => q.id !== b.id); sel = null; commit(); };
 }
+const ptsStr = (p) => p.map((q) => `${fmt(q[0])}:${fmt(q[1])}`).join("; ");
+function parsePts(str) {
+  const out = []; for (const part of String(str).split(/;+/)) { const m = part.trim().split(/[:\s]+/); if (m.length !== 2) { if (part.trim() === "") continue; return null; } const t = num(m[0]), v = num(m[1]); if (t == null || v == null || t < 0) return null; out.push([t, v]); }
+  if (out.length < 2) return null; for (let i = 1; i < out.length; i++) if (out[i][0] < out[i - 1][0]) return null; return out;
+}
 function bindT(el) { const i = el.querySelector('input[data-k="T"]'); if (!i) return; i.oninput = () => { const v = num(i.value); if (v == null || v <= 0 || v > 600) return; scene.T = v; scene.t = Math.min(scene.t, v); syncTime(); invalidate(); }; i.onchange = () => commit(); }
 function syncTimeRange() { scene.t = Math.min(scene.t, tMax()); syncTime(); }
 function givenLines() {
   if (scene.mode === "proj") { const p = scene.proj, L = [`Тело брошено с начальной скоростью v₀ = ${fmt(p.v0)} м/с под углом α = ${fmt(p.ang)}° к горизонту`]; L.push(p.h0 > 0 ? `Начальная высота h₀ = ${fmt(p.h0)} м` : "Бросок с поверхности земли"); L.push(`g = ${fmt(scene.g)} м/с², сопротивлением воздуха пренебречь`); return L; }
-  const L = scene.bodies.map((b) => `Тело ${b.name}: x₀ = ${fmt(b.x0)} м, v₀ = ${fmt(b.v0)} м/с${b.a ? `, a = ${fmt(b.a)} м/с²` : " (равномерно)"}`);
+  const L = scene.bodies.map((b) => b.pts ? `Тело ${b.name}: x₀ = ${fmt(b.x0)} м, скорость по графику: ${b.pts.map((q) => `(${fmt(q[0])}; ${fmt(q[1])})`).join(", ")}` : `Тело ${b.name}: x₀ = ${fmt(b.x0)} м, v₀ = ${fmt(b.v0)} м/с${b.a ? `, a = ${fmt(b.a)} м/с²` : " (равномерно)"}`);
   if (L.length) L.push("Ось x направлена вправо");
   return L;
 }
@@ -204,8 +249,8 @@ function updateResult() {
   } else {
     if (!scene.bodies.length) L.push("Добавь тело.");
     for (const b of scene.bodies) {
-      const v = vAt(b, t), x = xAt(b, t), stop = b.a !== 0 && -b.v0 / b.a > 0 && -b.v0 / b.a <= scene.T ? `, останавливается при t = ${fmt(-b.v0 / b.a)} с` : "";
-      L.push(`Тело ${b.name}: x = ${fmt(+x.toFixed(3))} м, v = ${fmt(+v.toFixed(3))} м/с${stop}`);
+      const v = vAt(b, t), x = xAt(b, t), stop = !b.pts && b.a !== 0 && -b.v0 / b.a > 0 && -b.v0 / b.a <= scene.T ? `, останавливается при t = ${fmt(-b.v0 / b.a)} с` : "";
+      L.push(`Тело ${b.name}: x = ${fmt(+x.toFixed(3))} м, v = ${fmt(+v.toFixed(3))} м/с${b.pts ? `, a = ${fmt(+aAt(b, t).toFixed(3))} м/с²` : ""}${stop}`);
     }
     const m = meetings(); if (scene.bodies.length > 1) L.push("", m.length ? m.map((q) => `Встреча тел ${scene.bodies[q.i].name} и ${scene.bodies[q.j].name}: t = ${fmt(+q.t.toFixed(3))} с, x = ${fmt(+q.x.toFixed(3))} м`).join("\n") : "Тела не встречаются за время T.");
   }
