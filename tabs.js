@@ -15,7 +15,7 @@
   var taskBox = document.createElement("div"); taskBox.id = "task"; var side = document.getElementById("side"); if (side) side.insertBefore(taskBox, side.firstChild);
   function toastMsg(t) { var el = document.getElementById("toast"); if (!el) return; el.textContent = t; el.classList.add("show"); setTimeout(function () { el.classList.remove("show"); }, 3200); }
   function norm(s) { return String(s || "").trim().toUpperCase().replace(/[^0-9A-ZА-Я]/g, ""); }
-  function showTask(d) { taskBox.style.display = "block"; taskBox.innerHTML = ""; var b = document.createElement("b"); b.textContent = "Задача ФИПИ " + d.id; taskBox.appendChild(b); taskBox.appendChild(document.createTextNode(d.text || "")); }
+  function showTask(d) { taskBox.style.display = "block"; taskBox.innerHTML = ""; var b = document.createElement("b"); b.textContent = "Задача ФИПИ " + d.id; taskBox.appendChild(b); taskBox.appendChild(document.createTextNode(d.text || "")); if (d.note) { var n = document.createElement("i"); n.style.cssText = "display:block;margin-top:6px;font-size:12px;opacity:.8"; n.textContent = d.note; taskBox.appendChild(n); } }
   function apply(d) {
     if (d.page + ".html" !== cur) { location.href = d.page + ".html?" + (embed ? "embed=1&" : "") + "scheme=" + d.id; return; }
     if (typeof window.applyScheme === "function") { window.applyScheme(d); showTask(d); }
