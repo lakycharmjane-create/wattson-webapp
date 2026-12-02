@@ -100,7 +100,7 @@ function anchors(o) {
     const a = (o.angle || 0) * DEG; return [at("c", 0, 0, a), at("t", 0, -25, a), at("b", 0, 25, a), at("l", -35, 0, a), at("r", 35, 0, a)];
   }
   if (o.type === "pulley") { const r = [at("axis", 0, 0), at("L", -o.r, 0), at("R", o.r, 0)]; if (o.r2 > 0) r.push(at("L2", -o.r2, 0), at("R2", o.r2, 0)); return r; }
-  if (o.type === "beam") return Array.from({ length: 11 }, (_, i) => Object.assign({ k: String(i) }, beamPt(o, i / 10)));
+  if (o.type === "beam") return Array.from({ length: 11 }, (_, i) => Object.assign({ k: String(i) }, beamPt(o, i / 10))).concat((o.ak || []).map((t) => Object.assign({ k: String(t) }, beamPt(o, t / 10))));   // o.ak — дополнительные точки (в десятых длины), нужны схемам ФИПИ
   if (o.type === "spring") { const e = springEnds(o); return [{ k: "a", x: e.a.x, y: e.a.y }, { k: "b", x: e.b.x, y: e.b.y }]; }
   if (o.type === "wall") { const s = o.face === "right" ? 1 : -1, n = Math.round(o.h / 40); return Array.from({ length: n + 1 }, (_, i) => ({ k: String(i), x: o.x + 7 * s, y: o.y - o.h / 2 + i * 40 })); }
   if (o.type === "incline") { const g = inclineGeom(o); return Array.from({ length: 9 }, (_, i) => ({ k: String(i), x: g.A.x + g.t.x * g.L * i / 8, y: g.A.y + g.t.y * g.L * i / 8 })); }
