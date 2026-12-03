@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Обоснования</title>
+  <script>if (!/[?&]embed=1/.test(location.search)) document.write('<script src="https://telegram.org/js/telegram-web-app.js"></' + 'script>');</script>
+  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="explain.css?v=1">
+</head>
+<body>
+  <!-- Экран 1: темы и подтемы -->
+  <section id="picker" class="screen">
+    <header class="topbar"><div class="brand">✍️ Обоснования</div></header>
+    <div class="units">
+      <p class="legend">Как записывать объяснение решения по критериям ФИПИ: система отсчёта, модель, допущения, условия применимости законов. Выбери подтему.</p>
+      <div id="topics"></div>
+    </div>
+  </section>
+
+  <!-- Экран 2: упражнение -->
+  <section id="lesson" class="screen hidden">
+    <header class="lessonbar">
+      <button class="x" id="quit" aria-label="Выйти">✕</button>
+      <div class="progress"><div id="progFill"></div></div>
+    </header>
+    <main id="exercise" class="exercise"></main>
+    <footer id="footer" class="footer">
+      <div id="feedback" class="feedback"></div>
+      <button id="action" class="btn" disabled>Проверить</button>
+    </footer>
+  </section>
+
+  <!-- Экран 3: итог -->
+  <section id="done" class="screen hidden">
+    <div class="donebox">
+      <img src="cat.png" alt="" class="cat">
+      <h1 id="doneTitle">Готово!</h1>
+      <div class="cards">
+        <div class="statcard xp"><small>ЗАДАНИЙ</small><b id="doneCount">0</b></div>
+        <div class="statcard acc"><small>ТОЧНОСТЬ</small><b id="doneAcc">100%</b></div>
+      </div>
+      <div id="doneBuilt" class="built full hidden"></div>
+      <div id="doneBad" class="donebad"></div>
+    </div>
+    <footer class="footer donebtns">
+      <button id="again" class="btn">Ещё раз</button>
+      <button id="toPicker" class="btn ghostbtn">К темам</button>
+    </footer>
+  </section>
+
+  <!-- Окошко подтемы -->
+  <div id="sheet" class="sheet hidden"><div class="sheetbox" id="sheetBox"></div></div>
+
+  <script src="explain_data.js?v=1"></script>
+  <script src="explain.js?v=1"></script>
+</body>
+</html>
