@@ -244,7 +244,7 @@ function showQueue(m) {
   show("queue");
   const t0 = Date.now(); clearInterval(qTimer);
   $("#qCfg").textContent = m.cfg_text || "";
-  const upd = () => { const s = Math.floor((Date.now() - t0) / 1000); $("#qText").textContent = `Ждём уже ${s} с · Ваттсон выйдет через ${Math.max(0, m.wait - s)} с` + (m.stake ? " (без ставки)" : ""); };
+  const upd = () => { const s = Math.floor((Date.now() - t0) / 1000); $("#qBar").style.width = Math.min(100, (Date.now() - t0) / (m.wait * 10)) + "%"; $("#qText").textContent = `Ждём уже ${s} с · Ваттсон выйдет через ${Math.max(0, m.wait - s)} с` + (m.stake ? " (без ставки)" : ""); };
   upd(); qTimer = setInterval(upd, 500);
 }
 $("#qCancel").onclick = () => { clearInterval(qTimer); send({ t: "unqueue" }); goLobby(); };
@@ -479,9 +479,11 @@ function onRend(m) {
   D.results[m.n - 1] = m.winner === "you" ? "w" : m.winner === "opp" ? "l" : "d";
   setScore(m.score); D.rendNext = performance.now() + (m.next || 0);
   const w = m.winner, last = Math.max(...m.score) >= D.need;
-  $("#rCard").innerHTML = `<div class="big ${w}">${w === "you" ? "🏆 Ты первый!" : w === "opp" ? "😿 Соперник раньше" : "⏰ Время вышло"}</div>
-    <div class="sc">${m.score[0]} : ${m.score[1]}</div><div class="ans">Верный ответ: <b>${esc(m.answer)}</b></div>
-    ${last ? "" : `<div class="muted">Следующий раунд через <b id="rNext">${Math.ceil((m.next || 0) / 1000)}</b> с</div>`}`;
+  const ico = w === "you" ? "🏆" : w === "opp" ? "😿" : "⏰", ttl = w === "you" ? "Ты первый!" : w === "opp" ? "Соперник раньше" : "Время вышло";
+  $("#rCard").innerHTML = `<div class="rpanel ${w}"><div class="rico">${ico}</div><div class="big ${w}">${ttl}</div>
+    <div class="rscore"><b>${m.score[0]}</b><i>:</i><b>${m.score[1]}</b></div>
+    <div class="ans">Верный ответ <b>${esc(m.answer)}</b></div>
+    ${last ? "" : `<div class="rnext"><span class="rbar"><i style="animation-duration:${Math.max(1, (m.next || 0) / 1000)}s"></i></span><span>Следующий раунд через <b id="rNext">${Math.ceil((m.next || 0) / 1000)}</b> с</span></div>`}</div>`;
   $("#roundEnd").classList.remove("hidden"); $("#emotes").classList.add("hidden");
   if (w === "you") { hap("success"); confetti($("#s-battle")); } else hap("error");
 }
@@ -512,8 +514,12 @@ function showResult(m) {
     rows += `<div class="chestDrop"><span class="ico">${g ? "🎁" : "📦"}</span><div class="grow"><b>${g ? "Золотой сундук!" : "Сундучок!"}</b><br><small>${m.chest.first ? "Первая победа дня" : m.chest.streak_bonus ? "Три победы подряд" : "За победу в дуэли"}</small></div><button class="btn gold" data-open="${m.chest.id}">Открыть</button></div>`;
   }
   if (m.chest_note) rows += `<p class="hint">${esc(m.chest_note)}</p>`;
-  sc.innerHTML = `<div class="banner ${r}">${title}</div><div class="muted">${sub}</div>${D && D.cfgText ? `<div class="cfgLine">${esc(D.cfgText)}</div>` : ""}
-    ${r === "void" ? "" : `<div class="big">${m.score[0]} : ${m.score[1]}</div>`}<div class="cardrow">${rows}</div>
+  const ico = { win: "🏆", loss: "😿", draw: "🤝", void: "🚫" }[r] || "⚔️";
+  const myName = (D && D.you && D.you.name) || (S.me && S.me.name) || "Ты";
+  sc.innerHTML = `<div class="resHero ${r}"><div class="rEmoji">${ico}</div><div class="banner ${r}">${title}</div><div class="muted">${sub}</div></div>
+    ${D && D.cfgText ? `<div class="cfgLine">${esc(D.cfgText)}</div>` : ""}
+    ${r === "void" ? "" : `<div class="scorePanel ${r}"><div class="sp"><b>${m.score[0]}</b><small>${esc(myName)}</small></div><span>:</span><div class="sp"><b>${m.score[1]}</b><small>${esc(m.opp || "Соперник")}</small></div></div>`}
+    <div class="cardrow">${rows}</div>
     <div class="btns">${m.can_rematch ? `<button class="btn red" id="rematchBtn">🔁 Реванш</button>` : ""}<button class="btn ghost" id="toLobby">В лобби</button></div>`;
   S.rematch = null; renderRematch();
   show("result");
@@ -554,11 +560,15 @@ function renderModal() {
       : `<div class="empty">Сундуков пока нет.<br>Побеждай в дуэлях — за победу над человеком дают сундук!</div>`);
     $("#sheet").insertAdjacentHTML("beforeend", `<p class="hint">Сегодня можно получить ещё сундуков: ${me.chests_left}. ${me.first_win ? "Первая победа дня — золотой сундук!" : ""}</p>`);
   } else if (S.modal === "rules") {
-    sheet("❓ Как играть", `<ol class="rules"><li>Вам с соперником дают <b>одну задачу из банка ФИПИ</b>. Кто первым введёт верный ответ — берёт раунд.</li><li><b>Режим выбираешь сам</b>: от 1 до 7 раундов (побеждает тот, кто выиграл больше половины), только базовые или только повышенные задачи, время на задачу, раздел физики, можно выключить предметы. Подбор идёт среди тех, у кого такой же режим, — друга можно позвать с любым.</li><li>Ошиблся — пауза 8 секунд.</li>
-      <li><b>Решать на доске</b>: кнопка «📝 Решать на доске» открывает твою личную доску с условием. Соперник её не видит; если вы оба на доске, экран делится пополам, а чужая половина закрыта. Ответ вводится прямо внизу доски.</li>
-      <li><b>Предметы</b>: 💨 дымовая шашка перемешивает условие у соперника, ⏱ часики отнимают у него 15 секунд, 🛡 щит гасит атаку, 💡 подсказка даёт «коридор» для ответа, 👀 «подглядеть» открывает на 10 секунд доску соперника — но он узнает об этом. Число атак зависит от длины дуэли.</li>
-      <li>Победа над человеком меняет <b>рейтинг</b> и приносит <b>сундук</b> (до 5 в день). Первая победа дня и каждая третья подряд — золотой сундук.</li>
-      <li>Ставка: победитель забирает банк, 10% сгорает. Дуэль, брошенную до конца первого раунда, не засчитываем.</li><li>Ваттсон — тренер: рейтинг не меняется, но за победу дают монетки.</li></ol>`);
+    sheet("❓ Как играть", `<div class="rulesGrid">
+      <div class="rl"><span>⚔️</span><div><b>Раунд</b><p>Вам обоим даётся одна задача из банка ФИПИ. Кто первым введёт верный ответ — берёт раунд. Ошибся — пауза 8 секунд.</p></div></div>
+      <div class="rl"><span>🎛</span><div><b>Режим</b><p>Раундов от 1 до 7 (побеждает тот, кто выиграл больше половины), сложность, время и раздел. Соперника ищем с таким же режимом, друга можно позвать с любым.</p></div></div>
+      <div class="rl"><span>📝</span><div><b>Доска</b><p>Кнопка «Доска» открывает твою личную доску с условием — соперник её не видит. Если вы оба на досках, экран делится пополам, а чужая половина закрыта.</p></div></div>
+      <div class="rl"><span>💨</span><div><b>Предметы</b><p>Шашка перемешивает условие у соперника, часики отнимают 15 секунд, щит гасит атаку, подсказка даёт «коридор» ответа, 👀 открывает на 10 секунд чужую доску — но он узнает об этом.</p></div></div>
+      <div class="rl"><span>🎁</span><div><b>Награды</b><p>Победа над человеком меняет рейтинг и приносит сундук (до 5 в день). Первая победа дня и каждая третья подряд — золотой сундук.</p></div></div>
+      <div class="rl"><span>🪙</span><div><b>Ставки</b><p>Победитель забирает банк, 10% сгорает. Дуэль, брошенную до конца первого раунда, не засчитываем.</p></div></div>
+      <div class="rl"><span>😺</span><div><b>Ваттсон</b><p>Тренер: рейтинг не меняется, но за победу дают монетки.</p></div></div>
+    </div>`);
   } else if (S.modal === "top") {
     sheet("🏆 Лучшие дуэлянты", `<div id="topBody" class="empty">Загружаем…</div>`);
   }

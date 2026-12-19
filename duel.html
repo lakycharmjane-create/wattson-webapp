@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Дуэли</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="duel.css?v=4">
+  <link rel="stylesheet" href="duel.css?v=5">
 </head>
 <body>
   <div id="app">
@@ -85,6 +85,7 @@
       <div class="radar"><i></i><i></i><i></i><span>🔍</span></div>
       <h2>Ищем соперника…</h2>
       <div class="cfgLine" id="qCfg"></div>
+      <div class="qbarWrap"><div class="qbar"><i id="qBar"></i></div><small class="muted">до выхода Ваттсона</small></div>
       <p class="muted" id="qText"></p>
       <button class="btn ghost" id="qCancel">Отмена</button>
     </section>
@@ -205,6 +206,6 @@
     <div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
     <div class="toast hidden" id="toast"></div>
   </div>
-  <script src="duel.js?v=4"></script>
+  <script src="duel.js?v=5"></script>
 </body>
 </html>
