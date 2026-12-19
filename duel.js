@@ -178,7 +178,7 @@ function renderLobby() {
   $("#stakes").innerHTML = me.stakes.map((s) => `<button class="stake ${s === S.stake ? "on" : ""}" data-stake="${s}" ${me.coins < s ? "disabled" : ""}>${s ? s + " 🪙" : "Без ставки"}</button>`).join("");
   const same = "Подберём соперника с такими же настройками. Не найдём за 20 секунд — поиграешь с Ваттсоном";
   $("#playHint").textContent = S.stake ? `Ставка ${S.stake} 🪙 с каждого: победитель забирает банк (10% сгорает). Если никого нет — тренировка без ставки.` : same;
-  $("#bag").innerHTML = ITEM_ORDER.map((k) => `<span>${ITEM_EMOJI[k]} ${me.inv[k] || 0}</span>`).join("");
+  $("#bag").innerHTML = ITEM_ORDER.map((k) => `<span title="${esc(itemTitle(k))}">${ITEM_EMOJI[k]} ${me.inv[k] || 0}</span>`).join("");
   const n = me.chests.length; const b = $("#chestBadge"); b.classList.toggle("hidden", !n); b.textContent = n;
   const lines = [];
   if (me.first_win) lines.push("🎁 Первая победа дня — золотой сундук!");
@@ -311,7 +311,11 @@ function onRound(m) {
   D.results.length = m.n - 1;
   $("#roundEnd").classList.add("hidden"); $("#emotes").classList.add("hidden");
   const cw = $("#cardwrap"); cw.className = "cardwrap"; $("#scr").scrollTop = 0;
-  $("#taskImg").src = m.img; D.img = m.img;
+  // на телефоне условие перестроено (крупный текст в узкой колонке), на большом экране показываем исходник — он чёткий и так
+  const wide = window.matchMedia("(min-width: 900px)").matches;
+  D.cardImg = m.img; D.fullImg = m.img_full || ""; D.orig = wide && !!D.fullImg;
+  $("#taskImg").src = D.orig ? D.fullImg : m.img; D.img = m.img_full || m.img;
+  $("#zOrig").classList.remove("on"); $("#zOrig").classList.toggle("hidden", !D.fullImg || wide);
   applyZoom();
   setScore(m.score);
   renderItems(); updateAnswer(); renderStatus();
@@ -598,7 +602,11 @@ function applyZoom() { $("#cardInner").style.width = Math.round(ZOOM * 100) + "%
 function setZoom(z) { ZOOM = Math.max(0.75, Math.min(3, z)); store.set("wd_zoom", String(ZOOM)); applyZoom(); hap("light"); }
 $("#zIn").onclick = () => setZoom(ZOOM + 0.25);
 $("#zOut").onclick = () => setZoom(ZOOM - 0.25);
-$("#zFit").onclick = () => { setZoom(1); $("#scr").scrollTo(0, 0); };
+$("#zOrig").onclick = () => {
+  if (!D || !D.fullImg) return;
+  D.orig = !D.orig; $("#taskImg").src = D.orig ? D.fullImg : D.cardImg; $("#zOrig").classList.toggle("on", D.orig);
+  ZOOM = 1; applyZoom(); $("#scr").scrollTo(0, 0); hap("light");
+};
 applyZoom();
 
 // ------------------------------------------------------------------ доска внутри дуэли

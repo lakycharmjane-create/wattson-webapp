@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Дуэли</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="duel.css?v=3">
+  <link rel="stylesheet" href="duel.css?v=4">
 </head>
 <body>
   <div id="app">
@@ -41,40 +41,40 @@
             <img src="cat.png" alt="" class="heroCat">
             <div>
               <h1>Дуэль по физике</h1>
-              <p>Одна задача на двоих. Кто решит первым — берёт раунд. Можно решать прямо на доске!</p>
+              <p>Вам обоим даётся одна задача. Кто решит верно и быстрее — выигрывает раунд. Победы дают рейтинг и сундуки.</p>
             </div>
           </div>
 
-          <div class="card modeCard" id="modeCard">
-            <div class="cardHead"><b>🎛 Режим дуэли</b><button class="link" id="modeToggle">⚙ Настроить</button></div>
+          <div class="card step modeCard" id="modeCard">
+            <div class="stepHead"><i class="num">1</i><div class="grow"><b>Режим игры</b><small>сколько задач и какой сложности</small></div><button class="link" id="modeToggle">⚙ Настроить</button></div>
             <div class="presets" id="presets"></div>
             <div class="modeSum" id="modeSum"></div>
             <div class="modeBody" id="modeBody"></div>
           </div>
 
-          <div class="card">
-            <div class="cardHead"><b>🪙 Ставка</b><span class="muted small">с каждого игрока</span></div>
+          <div class="card step">
+            <div class="stepHead"><i class="num">2</i><div class="grow"><b>Ставка</b><small>монеты с каждого игрока — победитель забирает банк</small></div></div>
             <div class="stakes" id="stakes"></div>
           </div>
         </div>
 
         <div class="lcol">
-          <button class="btn gold big pulse" id="playBtn">⚔️ ИГРАТЬ</button>
-          <p class="hint" id="playHint">Подберём соперника. Не найдём за 20 секунд — поиграешь с Ваттсоном</p>
-
-          <div class="row2">
-            <button class="btn purple" id="inviteBtn">👥 Позвать друга</button>
-            <button class="btn teal" id="trainBtn">😺 С Ваттсоном</button>
+          <div class="card step play">
+            <div class="stepHead"><i class="num">3</i><div class="grow"><b>С кем играем?</b><small>нажми — и дуэль начнётся</small></div></div>
+            <button class="opt-btn main pulse" id="playBtn"><span class="ico">⚔️</span><span class="t"><b>Случайный игрок</b><small>подберём соперника твоего уровня</small></span><span class="go">›</span></button>
+            <button class="opt-btn" id="inviteBtn"><span class="ico">👥</span><span class="t"><b>Друг по ссылке</b><small>отправь вызов — игра начнётся, когда он зайдёт</small></span><span class="go">›</span></button>
+            <button class="opt-btn" id="trainBtn"><span class="ico">😺</span><span class="t"><b>Тренировка с Ваттсоном</b><small>без риска для рейтинга</small></span><span class="go">›</span></button>
+            <p class="hint" id="playHint">Подберём соперника с такими же настройками. Не найдём за 20 секунд — поиграешь с Ваттсоном</p>
           </div>
 
           <div class="tiles">
             <button class="tile" id="chestsBtn"><span class="ico">🎁</span><b>Сундуки</b><i class="badge hidden" id="chestBadge">0</i></button>
             <button class="tile" id="shopBtn"><span class="ico">🛒</span><b>Магазин</b></button>
-            <button class="tile" id="topBtn"><span class="ico">🏆</span><b>Топ</b></button>
-            <button class="tile" id="rulesBtn"><span class="ico">❓</span><b>Правила</b></button>
+            <button class="tile" id="topBtn"><span class="ico">🏆</span><b>Рейтинг</b></button>
+            <button class="tile" id="rulesBtn"><span class="ico">❓</span><b>Как играть</b></button>
           </div>
 
-          <div class="bag" id="bag"></div>
+          <div class="bagBox"><span class="bagT">Мои предметы</span><div class="bag" id="bag"></div></div>
           <p class="hint" id="dailyHint"></p>
         </div>
       </main>
@@ -130,22 +130,27 @@
       <div class="status" id="status"></div>
 
       <div class="cardwrap" id="cardwrap">
+        <div class="chead">
+          <span class="ct">📄 Условие</span>
+          <div class="ctools">
+            <button id="zOrig" title="Показать как на сайте ФИПИ">Оригинал</button>
+            <button id="zOut" title="Мельче">−</button>
+            <button id="zIn" title="Крупнее">＋</button>
+          </div>
+        </div>
         <div class="scr" id="scr"><div class="inner" id="cardInner">
           <img id="taskImg" alt="Условие задачи">
           <canvas id="smokeCv"></canvas>
           <div class="puffs"><i></i><i></i><i></i><i></i></div>
         </div></div>
-        <div class="ctools">
-          <button id="zOut" title="Уменьшить условие (−)">−</button>
-          <button id="zFit" title="По ширине">⤢</button>
-          <button id="zIn" title="Увеличить условие (+)">＋</button>
-        </div>
         <div class="lockMask hidden" id="lockMask"><span id="lockText"></span></div>
       </div>
 
       <div class="dock">
-        <button class="btn teal boardBtn" id="boardBtn">📝 Решать на доске<span class="oppDot hidden" id="oppDot">соперник уже там</span></button>
-        <div class="items" id="items"></div>
+        <div class="dockTop">
+          <button class="btn teal boardBtn" id="boardBtn"><span class="bt">📝 Доска</span><span class="oppDot hidden" id="oppDot">соперник там</span></button>
+          <div class="items" id="items"></div>
+        </div>
         <div class="emotes hidden" id="emotes"></div>
         <div class="answer" id="answer"><span id="ansText" class="ph">ответ</span></div>
         <div class="pad" id="pad">
@@ -200,6 +205,6 @@
     <div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
     <div class="toast hidden" id="toast"></div>
   </div>
-  <script src="duel.js?v=3"></script>
+  <script src="duel.js?v=4"></script>
 </body>
 </html>
