@@ -1,0 +1,72 @@
+/* Wattson — общая дизайн-система приложения (см. «КЛОД РЕФЕРЕНСЫ.md»).
+   Палитра: серый шаблона карточки (#434343 / #F4F4F4 / #8A8A8A) + один акцент лайм. Без градиентов, свечений и эмодзи.
+   Два режима: .mode-pixel (игровые экраны: окна, жёсткие тени, пиксельные иконки) и .mode-modern (учёба: чистая сетка). */
+@import url("fonts.css");
+
+:root {
+  /* нейтральные */
+  --ink-0: #111111; --ink-1: #2B2B2B; --ink-2: #434343; --ink-3: #5A5A5A;
+  --mute: #8A8A8A; --line: #C2C2C2; --paper-2: #E9E9E9; --paper-1: #F0F0F0; --paper: #F4F4F4; --white: #FFFFFF;
+  /* акцент (один) */
+  --lime: #D4F23C; --lime-soft: #C9DC7A; --lime-ink: #111111;
+  /* смысловые (из шаблона карточки) */
+  --ok: #8DB78A; --bad: #E5484D; --warn: #F2994A; --link: #2C63AB;
+  /* разделы ЕГЭ — плоские плитки */
+  --t-mech: #F6D868; --t-mol: #B7CAEB; --t-el: #F5B8DA; --t-q: #BFF0DB;
+  /* шрифты */
+  --f-text: "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-head: "Oswald", "Arial Narrow", Impact, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --f-pixel: "Tiny5", "JetBrains Mono", monospace;
+  /* геометрия */
+  --bw: 2px; --sh: 4px 4px 0 var(--ink-0); --sh-s: 2px 2px 0 var(--ink-0);
+  --r-tile: 8px; --r-tile-s: 4px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, p { margin: 0; }
+.hidden { display: none !important; }
+button { font-family: inherit; }
+
+/* пиксельная иконка из icons.svg:  <svg class="ic"><use href="icons.svg#i-coin"/></svg> */
+.ic { width: 1.25em; height: 1.25em; vertical-align: -.22em; flex: none; fill: currentColor; image-rendering: pixelated; }
+.ic.l { width: 2em; height: 2em; } .ic.xl { width: 3em; height: 3em; } .ic.xxl { width: 4.5em; height: 4.5em; }
+
+/* заголовки и подписи */
+.h-pixel { font-family: var(--f-pixel); font-weight: 400; text-transform: uppercase; letter-spacing: .02em; line-height: 1; }
+.h-head { font-family: var(--f-head); font-weight: 700; text-transform: uppercase; line-height: .95; }
+.lbl { font-family: var(--f-mono); font-weight: 500; font-size: 11px; line-height: 14px; letter-spacing: .08em; text-transform: uppercase; }
+
+/* фактура: точечная сетка вместо градиента */
+.dots-light { background-color: var(--paper); background-image: radial-gradient(#DADADA 1px, transparent 1px); background-size: 16px 16px; }
+.dots-dark { background-color: var(--ink-2); background-image: radial-gradient(#575757 1px, transparent 1px); background-size: 16px 16px; }
+
+/* кнопки: угловые, обводка 2 px, жёсткая тень без размытия */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; cursor: pointer;
+  font-family: var(--f-mono); font-weight: 700; font-size: 13px; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--ink-0); background: var(--paper); border: var(--bw) solid var(--ink-0); border-radius: 0; padding: 12px 16px;
+  box-shadow: var(--sh-s); transition: transform .06s, box-shadow .06s;
+}
+.btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink-0); }
+.btn:disabled { color: var(--mute); background: var(--paper-2); border-color: var(--ink-3); box-shadow: none; cursor: default; }
+.btn.gold { background: var(--lime); }
+.btn.green { background: var(--ok); }
+.btn.red { background: var(--bad); color: var(--white); }
+.btn.blue, .btn.teal, .btn.purple { background: var(--ink-0); color: var(--paper); }
+.btn.ghost { background: transparent; box-shadow: none; }
+.btn.big { font-size: 16px; padding: 16px 18px; box-shadow: var(--sh); }
+
+/* окно: рамка 2 px, жёсткая тень, чёрная шапка с моно-названием */
+.wnd { background: var(--paper); color: var(--ink-0); border: var(--bw) solid var(--ink-0); box-shadow: var(--sh); }
+.wnd-h { display: flex; align-items: center; gap: 8px; background: var(--ink-0); color: var(--paper); padding: 6px 10px; font-family: var(--f-mono); font-weight: 500; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.wnd-h::after { content: ""; margin-left: auto; width: 34px; height: 10px; flex: none;
+  background: linear-gradient(90deg, var(--paper) 0 10px, transparent 10px 12px, var(--paper) 12px 22px, transparent 22px 24px, var(--paper) 24px 34px); }
+
+/* поле ввода */
+.field { height: 44px; background: var(--white); color: var(--ink-0); border: var(--bw) solid var(--ink-0); border-radius: 0; font-family: var(--f-text); font-size: 16px; padding: 0 12px; outline: none; }
+.field:focus { box-shadow: 0 0 0 2px var(--lime); }
+
+/* сегментная шкала */
+.seg { height: 10px; background: var(--paper-2); border: 1px solid var(--ink-0); overflow: hidden; }
+.seg > i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--lime) 0 6px, transparent 6px 8px); transition: width .4s; }

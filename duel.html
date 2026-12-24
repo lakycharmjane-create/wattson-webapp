@@ -5,17 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Дуэли</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="duel.css?v=7">
+  <link rel="stylesheet" href="ui.css?v=1">
+  <link rel="stylesheet" href="duel.css?v=9">
 </head>
-<body>
-  <div id="app">
+<body class="mode-pixel">
+  <div id="app" class="dots-dark">
 
     <!-- подключение / ошибки -->
     <section class="screen center" id="s-conn">
       <img src="cat.png" alt="" class="mascot spin">
-      <h2 id="connTitle">Подключаемся…</h2>
+      <h2 id="connTitle" class="h-pixel">Подключаемся…</h2>
       <p id="connText" class="muted"></p>
-      <button class="btn blue hidden" id="connBtn">Попробовать ещё раз</button>
+      <button class="btn gold hidden" id="connBtn">Попробовать ещё раз</button>
     </section>
 
     <!-- лобби -->
@@ -26,55 +27,55 @@
           <div class="grow">
             <div class="nm" id="lbName"></div>
             <div class="lg" id="lbLeague"></div>
-            <div class="bar"><i id="lbBar"></i></div>
+            <div class="seg"><i id="lbBar"></i></div>
           </div>
         </div>
         <div class="pills">
-          <div class="pill" id="lbCoins">🪙 0</div>
-          <div class="pill hot hidden" id="lbStreak">🔥 0</div>
+          <div class="pill" id="lbCoins"></div>
+          <div class="pill hot hidden" id="lbStreak"></div>
         </div>
       </header>
 
       <main class="lobbyMain">
         <div class="lcol">
-          <div class="hero">
+          <div class="hero wnd">
             <img src="cat.png" alt="" class="heroCat">
             <div>
-              <h1>Дуэль по физике</h1>
+              <h1 class="h-pixel">Дуэль</h1>
               <p>Вам обоим даётся одна задача. Кто решит верно и быстрее — выигрывает раунд. Победы дают рейтинг и сундуки.</p>
             </div>
           </div>
 
-          <div class="card step modeCard" id="modeCard">
-            <div class="stepHead"><i class="num">1</i><div class="grow"><b>Режим игры</b><small>сколько задач и какой сложности</small></div><button class="link" id="modeToggle">⚙ Настроить</button></div>
+          <div class="card wnd step modeCard" id="modeCard">
+            <div class="stepHead"><i class="num">1</i><div class="grow"><b>Режим игры</b><small>сколько задач и какой сложности</small></div><button class="link" id="modeToggle">Настроить</button></div>
             <div class="presets" id="presets"></div>
             <div class="modeSum" id="modeSum"></div>
             <div class="modeBody" id="modeBody"></div>
           </div>
 
-          <div class="card step">
+          <div class="card wnd step">
             <div class="stepHead"><i class="num">2</i><div class="grow"><b>Ставка</b><small>монеты с каждого игрока — победитель забирает банк</small></div></div>
             <div class="stakes" id="stakes"></div>
           </div>
         </div>
 
         <div class="lcol">
-          <div class="card step play">
+          <div class="card wnd step play">
             <div class="stepHead"><i class="num">3</i><div class="grow"><b>С кем играем?</b><small>нажми — и дуэль начнётся</small></div></div>
-            <button class="opt-btn main pulse" id="playBtn"><span class="ico">⚔️</span><span class="t"><b>Случайный игрок</b><small>подберём соперника твоего уровня</small></span><span class="go">›</span></button>
-            <button class="opt-btn" id="inviteBtn"><span class="ico">👥</span><span class="t"><b>Друг по ссылке</b><small>отправь вызов — игра начнётся, когда он зайдёт</small></span><span class="go">›</span></button>
-            <button class="opt-btn" id="trainBtn"><span class="ico">😺</span><span class="t"><b>Тренировка с Ваттсоном</b><small>без риска для рейтинга</small></span><span class="go">›</span></button>
+            <button class="opt-btn main" id="playBtn"><span class="ico"><svg class="ic l"><use href="icons.svg#i-swords"/></svg></span><span class="t"><b>Случайный игрок</b><small>подберём соперника твоего уровня</small></span><span class="go"><svg class="ic"><use href="icons.svg#i-arrow"/></svg></span></button>
+            <button class="opt-btn" id="inviteBtn"><span class="ico"><svg class="ic l"><use href="icons.svg#i-chat"/></svg></span><span class="t"><b>Друг по ссылке</b><small>отправь вызов — игра начнётся, когда он зайдёт</small></span><span class="go"><svg class="ic"><use href="icons.svg#i-arrow"/></svg></span></button>
+            <button class="opt-btn" id="trainBtn"><span class="ico"><svg class="ic l"><use href="icons.svg#i-cat"/></svg></span><span class="t"><b>Тренировка с Ваттсоном</b><small>без риска для рейтинга</small></span><span class="go"><svg class="ic"><use href="icons.svg#i-arrow"/></svg></span></button>
             <p class="hint" id="playHint">Подберём соперника с такими же настройками. Не найдём за 20 секунд — поиграешь с Ваттсоном</p>
           </div>
 
           <div class="tiles">
-            <button class="tile" id="chestsBtn"><span class="ico">🎁</span><b>Сундуки</b><i class="badge hidden" id="chestBadge">0</i></button>
-            <button class="tile" id="shopBtn"><span class="ico">🛒</span><b>Магазин</b></button>
-            <button class="tile" id="topBtn"><span class="ico">🏆</span><b>Рейтинг</b></button>
-            <button class="tile" id="rulesBtn"><span class="ico">❓</span><b>Как играть</b></button>
+            <button class="tile wnd" id="chestsBtn"><span class="ico"><svg class="ic l"><use href="icons.svg#i-chest"/></svg></span><b>Сундуки</b><i class="badge hidden" id="chestBadge">0</i></button>
+            <button class="tile wnd" id="shopBtn"><span class="ico"><svg class="ic l"><use href="icons.svg#i-coin"/></svg></span><b>Магазин</b></button>
+            <button class="tile wnd" id="topBtn"><span class="ico"><svg class="ic l"><use href="icons.svg#i-trophy"/></svg></span><b>Рейтинг</b></button>
+            <button class="tile wnd" id="rulesBtn"><span class="ico"><svg class="ic l"><use href="icons.svg#i-question"/></svg></span><b>Правила</b></button>
           </div>
 
-          <div class="bagBox"><span class="bagT">Мои предметы</span><div class="bag" id="bag"></div></div>
+          <div class="bagBox"><span class="bagT lbl">Мои предметы</span><div class="bag" id="bag"></div></div>
           <p class="hint" id="dailyHint"></p>
         </div>
       </main>
@@ -82,23 +83,23 @@
 
     <!-- поиск -->
     <section class="screen center" id="s-queue">
-      <div class="radar"><i></i><i></i><i></i><span>🔍</span></div>
-      <h2>Ищем соперника…</h2>
+      <div class="radar"><i></i><i></i><i></i><svg class="ic xxl"><use href="icons.svg#i-hourglass"/></svg></div>
+      <h2 class="h-pixel">Ищем соперника</h2>
       <div class="cfgLine" id="qCfg"></div>
-      <div class="qbarWrap"><div class="qbar"><i id="qBar"></i></div><small class="muted">до выхода Ваттсона</small></div>
+      <div class="qbarWrap"><div class="seg"><i id="qBar"></i></div><small class="muted">до выхода Ваттсона</small></div>
       <p class="muted" id="qText"></p>
-      <button class="btn ghost" id="qCancel">Отмена</button>
+      <button class="btn" id="qCancel">Отмена</button>
     </section>
 
     <!-- вызов друга -->
     <section class="screen center" id="s-invite">
-      <div class="envelope">💌</div>
-      <h2>Вызов готов!</h2>
+      <div class="envelope"><svg class="ic xxl"><use href="icons.svg#i-chat"/></svg></div>
+      <h2 class="h-pixel">Вызов готов</h2>
       <div class="cfgLine" id="invCfg"></div>
       <p class="muted" id="invText">Отправь ссылку другу — дуэль начнётся, как только он зайдёт.</p>
       <div class="linkbox" id="invLink"></div>
-      <button class="btn gold" id="invShare">📤 Отправить другу</button>
-      <button class="btn blue" id="invCopy">📋 Скопировать ссылку</button>
+      <button class="btn gold" id="invShare">Отправить другу</button>
+      <button class="btn" id="invCopy">Скопировать ссылку</button>
       <div class="waiting">Ждём друга<span class="dots"><i>.</i><i>.</i><i>.</i></span></div>
       <button class="btn ghost" id="invCancel">Отменить вызов</button>
     </section>
@@ -107,10 +108,10 @@
     <section class="screen vs" id="s-vs">
       <div class="vsSide you" id="vsYou"></div>
       <div class="vsMid">
-        <div class="vsText">VS</div>
+        <div class="vsText h-pixel">VS</div>
         <div class="vsStake" id="vsStake"></div>
         <div class="vsCfg" id="vsCfg"></div>
-        <div class="vsCount" id="vsCount"></div>
+        <div class="vsCount h-pixel" id="vsCount"></div>
       </div>
       <div class="vsSide opp" id="vsOpp"></div>
     </section>
@@ -132,11 +133,11 @@
 
       <div class="cardwrap" id="cardwrap">
         <div class="chead">
-          <span class="ct">📄 Условие</span>
+          <span class="ct">Условие</span>
           <div class="ctools">
             <button id="zOrig" title="Показать как на сайте ФИПИ">Оригинал</button>
             <button id="zOut" title="Мельче">−</button>
-            <button id="zIn" title="Крупнее">＋</button>
+            <button id="zIn" title="Крупнее">+</button>
           </div>
         </div>
         <div class="scr" id="scr"><div class="inner" id="cardInner">
@@ -149,13 +150,13 @@
 
       <div class="dock">
         <div class="dockTop">
-          <button class="btn teal boardBtn" id="boardBtn"><span class="bt">📝 Доска</span><span class="oppDot hidden" id="oppDot">соперник там</span></button>
+          <button class="btn gold boardBtn" id="boardBtn"><span class="bt"><svg class="ic"><use href="icons.svg#i-board"/></svg><span class="btl">Доска</span></span><span class="oppDot hidden" id="oppDot">соперник там</span></button>
           <div class="items" id="items"></div>
         </div>
         <div class="emotes hidden" id="emotes"></div>
         <div class="answer" id="answer"><span id="ansText" class="ph">ответ</span></div>
         <div class="pad" id="pad">
-          <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="⌫" class="fn">⌫</button>
+          <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="BACK" class="fn" aria-label="Стереть"><svg class="ic back"><use href="icons.svg#i-arrow"/></svg></button>
           <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="-" class="fn">−</button>
           <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="," class="fn">,</button>
           <button data-k="0" class="w2">0</button><button data-k="OK" class="ok w2">Ответить</button>
@@ -165,32 +166,42 @@
       <!-- доска: у каждого своя, чужая скрыта; когда оба на доске — экран делится пополам -->
       <div class="bview hidden" id="bview">
         <div class="bbar">
-          <button class="btn ghost" id="bBack">← К задаче</button>
+          <button class="btn" id="bBack">К задаче</button>
           <div class="bmid"><b id="bScore">0 : 0</b><span id="bTimer">4:00</span></div>
           <div class="items small" id="bItems"></div>
         </div>
         <div class="bsplit" id="bsplit">
           <div class="bpane mine">
-            <div class="bl"><span>✏️ Твоя доска</span><small>соперник её не видит</small></div>
+            <div class="bl"><span>Твоя доска</span><small>соперник её не видит</small></div>
             <iframe id="bMine" title="Твоя доска" allow="clipboard-read; clipboard-write"></iframe>
           </div>
           <div class="bpane opp hidden" id="bOppPane">
             <div class="bl"><span id="bOppTitle">Доска соперника</span><small id="bOppSub"></small></div>
             <div class="cover" id="bCover">
-              <div class="big">🙈</div>
+              <div class="big"><svg class="ic xl"><use href="icons.svg#i-lock"/></svg></div>
               <b>Что он пишет — не видно</b>
               <p>Соперник тоже решает на доске. Хочешь заглянуть к нему на 10 секунд?</p>
-              <button class="btn purple" id="bPeek">👀 Подглядеть <small id="bPeekN"></small></button>
+              <button class="btn gold" id="bPeek"><svg class="ic"><use href="icons.svg#i-eye"/></svg> Подглядеть <small id="bPeekN"></small></button>
             </div>
             <iframe id="bOpp" title="Доска соперника" class="hidden"></iframe>
             <div class="peekTimer hidden" id="peekTimer"></div>
           </div>
         </div>
         <div class="bansw">
-          <input id="bAnsIn" type="text" inputmode="decimal" autocomplete="off" placeholder="Ответ" maxlength="14">
+          <input id="bAnsIn" class="field" type="text" inputmode="decimal" autocomplete="off" placeholder="Ответ" maxlength="14">
           <button class="btn green" id="bAnsGo">Ответить</button>
           <span class="blk hidden" id="bLock"></span>
         </div>
+      </div>
+
+      <!-- чат с соперником: на большом экране всегда виден справа, на телефоне выезжает по кнопке -->
+      <div class="chat wnd hidden" id="chat">
+        <div class="chatHead wnd-h"><b>Чат с соперником</b><button class="x" id="chatX" aria-label="Закрыть"><svg class="ic"><use href="icons.svg#i-cross"/></svg></button></div>
+        <div class="chatLog" id="chatLog"></div>
+        <form class="chatForm" id="chatForm" autocomplete="off">
+          <input id="chatIn" class="field" type="text" maxlength="120" placeholder="Написать сопернику…" enterkeyhint="send">
+          <button class="btn gold" type="submit" aria-label="Отправить"><svg class="ic"><use href="icons.svg#i-arrow"/></svg></button>
+        </form>
       </div>
 
       <!-- итог раунда -->
@@ -203,17 +214,9 @@
     <section class="screen result" id="s-result"></section>
 
     <!-- окна -->
-    <div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
-    <div class="chat hidden" id="chat">
-      <div class="chatHead"><b>💬 Чат с соперником</b><button class="x" id="chatX">✕</button></div>
-      <div class="chatLog" id="chatLog"></div>
-      <form class="chatForm" id="chatForm" autocomplete="off">
-        <input id="chatIn" type="text" maxlength="120" placeholder="Написать сопернику…" enterkeyhint="send">
-        <button class="btn blue" type="submit">➤</button>
-      </form>
-    </div>
+    <div class="modal hidden" id="modal"><div class="sheet wnd" id="sheet"></div></div>
     <div class="toast hidden" id="toast"></div>
   </div>
-  <script src="duel.js?v=7"></script>
+  <script src="duel.js?v=9"></script>
 </body>
 </html>

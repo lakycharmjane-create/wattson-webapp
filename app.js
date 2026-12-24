@@ -1,5 +1,5 @@
 // «Повторение формул» — мини-приложение бота.
-// Кнопка «🧠 Повторение формул» в меню бота открывает приложение: ученик выбирает раздел/темы/формулы и повторяет.
+// Кнопка «Повторение формул» в меню бота открывает приложение: ученик выбирает раздел/темы/формулы и повторяет.
 // (Адрес ?r=1.1,dyn1 сразу запускает повторение этих тем/формул — сейчас бот его не использует.)
 // Задания: собери формулу из плиток (перетаскиванием; дробная черта уже нарисована, корень — отдельная плитка,
 // которая накрывает всё, что в неё положишь), выбери верную формулу, узнай формулу, найди пары.
@@ -9,6 +9,7 @@ const tg = window.Telegram ? window.Telegram.WebApp : null;
 const inTelegram = Boolean(tg && tg.initData);
 if (tg) {
   tg.ready(); tg.expand();
+  try { tg.setHeaderColor("#F4F4F4"); tg.setBackgroundColor("#F4F4F4"); } catch (e) {}
   // чтобы перетаскивание плитки вниз не сворачивало мини-приложение
   try { if (tg.isVersionAtLeast && tg.isVersionAtLeast("7.7")) tg.disableVerticalSwipes(); } catch (e) {}
 }
@@ -133,6 +134,9 @@ document.querySelectorAll("#tabs [data-tab]").forEach((b) => b.addEventListener(
   try { localStorage.setItem("wf_tab", tab); } catch (e) {}
   renderPicker(); window.scrollTo(0, 0);
 }));
+// цвет плитки темы — по разделу ЕГЭ (4 плоских цвета), школьные классы — по порядку
+const TINT = { "1": "var(--t-mech)", "2": "var(--t-mol)", "3": "var(--t-el)", "4": "var(--t-q)", g7: "var(--t-mech)", g8: "var(--t-mol)", g9: "var(--t-el)" };
+const tint = (u) => TINT[u.id.split(".")[0]] || "var(--paper-2)";
 function renderPicker() {
   let html = "";
   ["g7", "g8", "g9", "1", "2", "3"].map((k) => [k, SECTIONS[k]]).forEach(([sec, title]) => {
@@ -143,9 +147,9 @@ function renderPicker() {
     us.forEach((u) => {
       const k = u.formulas.filter((f) => picked.has(f.id)).length;
       const mark = k === u.formulas.length ? "on" : k ? "part" : "";
-      html += `<div class="topic" style="--c:${u.color}">
+      html += `<div class="topic" style="--c:${tint(u)}">
         <button class="trow" data-unit="${u.id}"><span class="chk ${mark}"></span><b>${esc(u.title)}</b><small>${k}/${u.formulas.length}</small></button>
-        <button class="more" data-open="${u.id}">${opened.has(u.id) ? "▴" : "▾"}</button></div>`;
+        <button class="more" data-open="${u.id}">${opened.has(u.id) ? "−" : "+"}</button></div>`;
       if (opened.has(u.id)) {
         html += `<div class="flist">${u.formulas.map((f) => `<button class="frow" data-f="${f.id}">
           <span class="chk ${picked.has(f.id) ? "on" : ""}"></span><span class="fn">${esc(f.name)}${formulaHTML(f, "small")}</span></button>`).join("")}</div>`;
@@ -153,12 +157,12 @@ function renderPicker() {
     });
   });
   const dh = UNITS.filter((u) => (typeof DERIVS !== "undefined") && DERIVS[u.id]).map((u) =>
-    `<div class="kicker" style="margin:14px 4px 4px;color:${u.color}">${esc(u.title)}</div>` +
-    DERIVS[u.id].map((d) => `<div class="topic" style="--c:${u.color}"><button class="trow" data-deriv="${d.id}"><b>${esc(d.name)}</b><small>${d.steps.length} шагов</small></button></div>`).join("")).join("");
+    `<div class="kicker" style="margin:14px 4px 4px">${esc(u.title)}</div>` +
+    DERIVS[u.id].map((d) => `<div class="topic" style="--c:${tint(u)}"><button class="trow" data-deriv="${d.id}"><b>${esc(d.name)}</b><small>${d.steps.length} шагов</small></button></div>`).join("")).join("");
   const t = $("topics");
   document.querySelectorAll("#tabs [data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
   $("pickHint").textContent = tab === "f"
-    ? "Выбери, что повторить: весь раздел, тему целиком или отдельные формулы (▾). Потом — «Повторить»."
+    ? "Выбери, что повторить: весь раздел, тему целиком или отдельные формулы (+). Потом — «Повторить»."
     : "Выбери формулу — разберём её вывод по шагам, на каждом шаге нужно сделать только одно действие.";
   $("pickFooter").classList.toggle("hidden", tab !== "f");
   t.innerHTML = tab === "f" ? html : dh;
@@ -301,7 +305,7 @@ function startSession(fs) {
 function histHTML(e) {
   if (!e.hist || !e.hist.length) return "";
   const one = (h, last) => `<div class="hitem${last ? " last" : ""}">${h.fact
-    ? `<span class="hfact">✔ ${txtHTML(h.fact)}</span>` : formulaHTML(h, last ? "" : "small")}</div>`;
+    ? `<span class="hfact">${txtHTML(h.fact)}</span>` : formulaHTML(h, last ? "" : "small")}</div>`;
   const lastI = e.hist.length - 1;
   return `<div class="hist"><div class="hlabel">Прошлые шаги — они у тебя перед глазами</div>${e.hist.map((h, i) => one(h, i === lastI)).join("")}</div>`;
 }
@@ -602,7 +606,7 @@ function check() {
 function showResult(ok, title, extra = "") {
   L.locked = true;
   $("footer").className = "footer " + (ok ? "good" : "bad");
-  $("feedback").innerHTML = `<div class="title">${ok ? "✅" : "❌"} ${title}</div>${extra}`;
+  $("feedback").innerHTML = `<div class="title">${ok ? "Верно" : "Неверно"}. ${title}</div>${extra}`;
   setAction(ok ? "Дальше" : "Понятно", true, next, !ok);
 }
 
@@ -619,7 +623,7 @@ function finishSession() {
   const acc = L.answered ? Math.round(100 * (L.answered - L.mistakes) / L.answered) : 100;
   const bad = L.fs.filter((f) => L.bad.has(f));
   const fs = L.fs;
-  $("doneTitle").textContent = bad.length ? "Повторение окончено" : "Все формулы без ошибок! 🎉";
+  $("doneTitle").textContent = bad.length ? "Повторение окончено" : "Все формулы без ошибок";
   $("doneCount").textContent = fs.length;
   $("doneAcc").textContent = `${Math.max(0, acc)}%`;
   $("doneBad").innerHTML = bad.length
@@ -635,7 +639,7 @@ function finishSession() {
 }
 
 function toPicker() { L = null; show("picker"); renderPicker(); }
-// ✕ во время повторения: если уже что-то решено — показать итог, иначе к выбору
+// крестик во время повторения: если уже что-то решено — показать итог, иначе к выбору
 function quit() { if (L && L.answered && !$("lesson").classList.contains("hidden")) finishSession(); else toPicker(); }
 $("toPicker").addEventListener("click", toPicker);
 $("quit").addEventListener("click", quit);
