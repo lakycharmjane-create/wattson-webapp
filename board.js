@@ -6,9 +6,11 @@
 // ⚔️ Режим дуэли (dm=1): доска внутри окна дуэли, у каждого игрока своя закрытая комната; ro=1 — только смотреть (предмет «подглядеть»).
 // Управляет страница дуэли (duel.html) через postMessage: {dm:"round", n, img} — новый раунд, {dm:"smoke", a} — дым над условием, {dm:"end"} — конец.
 const DM = new URLSearchParams(location.search).get("dm") === "1", RO = DM && new URLSearchParams(location.search).get("ro") === "1";
+// 🖍 gf=1 — «маркер»: чужая доска, где можно только рисовать красным, пока не кончится время (потом сервер стирает каракули)
+const GF = DM && new URLSearchParams(location.search).get("gf") === "1";
 const dm = { want: null, done: 0, taskId: "", smoke: 0, skipClear: 0, autoFit: false };
 const tg = !DM && window.Telegram ? window.Telegram.WebApp : null;
-if (DM) document.body.classList.add("dm", ...(RO ? ["ro"] : []));
+if (DM) document.body.classList.add("dm", ...(RO ? ["ro"] : []), ...(GF ? ["gf"] : []));
 if (tg) { tg.ready(); tg.expand(); try { if (tg.isVersionAtLeast && tg.isVersionAtLeast("7.7")) tg.disableVerticalSwipes(); } catch (e) {} }
 const $ = (id) => document.getElementById(id);
 
@@ -30,6 +32,7 @@ const cam = { x: -200, y: -150, z: 1 };
 const objs = new Map();                       // id → объект (порядок = порядок наложения)
 let selected = null;                          // id выделенного объекта
 let tool = "select", color = "#222222", brush = 4;
+if (GF) { color = "#ff2d55"; brush = 6; }
 let hist = [], redo = [];                     // история моих действий {op:"add"|"del", obj}
 const cursors = new Map();                    // who → {x, y, c, t}
 let dirty = true;
@@ -52,7 +55,7 @@ function connect() {
   if (!WS_URL) { showMsg("Сервер доски не подключён. Открой доску через бота: команда /together."); return; }
   const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
   if (user) myName = user.first_name;
-  if (DM) myName = RO ? "👀" : (Q.get("n") || "Игрок").slice(0, 24);
+  if (DM) myName = RO ? "👀" : GF ? "🖍" : (Q.get("n") || "Игрок").slice(0, 24);
   ws = new WebSocket(`${WS_URL}${WS_URL.includes("?") ? "&" : "?"}room=${ROOM}`);
   ws.onopen = () => send({ t: "hello", name: myName, uid: UID, init: (tg && tg.initData) || "" });
   ws.onmessage = (ev) => {
@@ -69,7 +72,8 @@ function connect() {
         if (!s) { s = { id: m.id, type: "stroke", c: m.c, w: m.w, p: [] }; objs.set(m.id, s); }
         s.p.push(...m.p); invalidate(); break;
       }
-      case "add": objs.set(m.o.id, m.o); if (m.o.fipi) setCur(m.o.fipi); if (m.focus) focusOn(m.o); invalidate(); break;
+      case "add": objs.set(m.o.id, m.o); if (m.o.fipi) setCur(m.o.fipi); if (m.focus) focusOn(m.o); if (GF && m.o.type === "image") { dm.taskId = m.o.id; dm.autoFit = true; dmFit(); } invalidate(); break;
+      case "gf_clear": (m.ids || []).forEach((id) => objs.delete(id)); selected = null; invalidate(); break;         // маркер соперника закончился — его каракули стёрты
       case "checked":
         if (m.who === myName && m.ok !== null) setTimeout(() => send({ t: "diary_get", uid: UID, codes: [] }), 800);
         if (m.ok === null) toast(`Для задачи ${m.code} нет эталонного ответа`);
@@ -119,7 +123,7 @@ function connect() {
   };
   ws.onclose = (e) => {
     if (!online) fails++; online = false; setPeers(0, []);
-    if (e && e.code === 1000 && (e.reason === "time" || e.reason === "locked")) { wantOpen = false; if (RO) showMsg("🔒 Время подсматривания вышло"); return; }
+    if (e && e.code === 1000 && (e.reason === "time" || e.reason === "locked")) { wantOpen = false; if (RO) showMsg("🔒 Время подсматривания вышло"); if (GF) showMsg("🖍 Время маркера вышло — каракули стёрты"); return; }
     if (e && e.code === 1000 && e.reason === "replaced") { wantOpen = false; showMsg("Доска открыта в другом окне — закрой лишнее или обнови страницу"); return; }
     if (wantOpen) setTimeout(connect, 1500);
   };
@@ -312,7 +316,7 @@ cv.addEventListener("wheel", (e) => {
 function syncButtons() { $("undo").disabled = !hist.length; $("redo").disabled = !redo.length; }
 function record(op, obj) { hist.push({ op, obj }); if (hist.length > 200) hist.shift(); redo = []; syncButtons(); }
 function addObj(o, rec = true) {
-  if (RO) return;
+  if (RO || GF) return;
   objs.set(o.id, o); send({ t: "add", o }); if (rec) record("add", o); invalidate();
 }
 function delObj(id, rec = true) {
@@ -343,7 +347,7 @@ $("clear").onclick = () => {
 // ---------------------------------------------------------------- инструменты
 const tbs = document.querySelectorAll("#tools [data-tool]");
 function setTool(t) {
-  if (RO) t = "hand";
+  if (RO) t = "hand"; else if (GF) t = "pen";
   tool = t; tbs.forEach((b) => b.classList.toggle("on", b.dataset.tool === t));
   if (t !== "select") { selected = null; invalidate(); }
   cv.style.cursor = { select: "default", hand: "grab", pen: "crosshair", eraser: "cell", text: "text" }[t] || "default";
@@ -1120,7 +1124,7 @@ document.addEventListener("click", (e) => { const b = e.target.closest && e.targ
 // ---------------------------------------------------------------- горячие клавиши
 window.addEventListener("keydown", (e) => {
   const tag = document.activeElement && document.activeElement.tagName;
-  if (/INPUT|TEXTAREA/.test(tag) || RO) return;
+  if (/INPUT|TEXTAREA/.test(tag) || RO || GF) return;
   // горячие клавиши работают в любой раскладке (на русской e.key = «з», «у»…), поэтому буквы и знаки берём по физической клавише
   const byCode = { BracketLeft: "[", BracketRight: "]", Equal: "=", Minus: "-", NumpadAdd: "+", NumpadSubtract: "-" };
   const k = (/^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : byCode[e.code]) || e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
@@ -1169,7 +1173,7 @@ function dmFit() {
 }
 function dmApply() {                                      // положить условие нового раунда на пустую доску (один раз на раунд)
   const w = dm.want;
-  if (RO || !w || !online || dm.done === w.n) return;
+  if (RO || GF || !w || !online || dm.done === w.n) return;
   dm.done = w.n;
   objs.clear(); selected = null; hist = []; redo = []; syncButtons(); dm.skipClear++; send({ t: "clear" });
   const im = new Image();
@@ -1190,6 +1194,7 @@ if (DM) {
     else if (m.dm === "end" && !RO && online) { objs.clear(); dm.skipClear++; send({ t: "clear" }); invalidate(); }
   });
   try { parent.postMessage({ dm: "ready" }, location.origin); } catch (e) {}
+  if (GF) setTool("pen");
 }
 
 connect();

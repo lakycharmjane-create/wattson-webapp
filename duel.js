@@ -19,8 +19,8 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":
 const hap = (k) => { try { if (!tg || !tg.HapticFeedback) return; if (k === "light") tg.HapticFeedback.impactOccurred("light"); else tg.HapticFeedback.notificationOccurred(k); } catch (e) {} };
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const ITEM_ORDER = ["smoke", "clock", "shield", "hint", "peek"];
-const ITEM_EMOJI = { smoke: "💨", clock: "⏱", shield: "🛡", hint: "💡", peek: "👀" };
+const ITEM_ORDER = ["smoke", "clock", "shield", "hint", "peek", "marker"];
+const ITEM_EMOJI = { smoke: "💨", clock: "⏱", shield: "🛡", hint: "💡", peek: "👀", marker: "🖍" };
 const DEF_CFG = { rounds: 3, level: 0, seconds: 240, section: "", items: true };
 const PRESETS = [
   { ico: "⚡", name: "Блиц", sub: "1 задача · 2 мин", cfg: { rounds: 1, level: 0, seconds: 120, section: "", items: true } },
@@ -137,8 +137,12 @@ function onMsg(m) {
     case "rend": onRend(m); break;
     case "end": onEnd(m); break;
     case "emote": bubble("opp", m.e); break;
+    case "chat": addChat("opp", String(m.text || "")); break;
     case "opp_board": onOppBoard(m.on); break;
     case "peek": startPeek(m); break;
+    case "graffiti": startPeek(m, true); break;
+    case "gf_on": if (D) { flash("🖍 Соперник рисует у тебя на доске — через " + Math.round(m.ms / 1000) + " с всё сотрётся", "warn"); hap("error"); } break;
+    case "gf_off": if (D) { flash("🧽 Каракули соперника стёрлись", "good"); } break;
     case "opp_gone": if (D) { $(".pl.opp").classList.add("gone"); flash("Соперник вышел из приложения — ждём до минуты", "warn"); } break;
     case "opp_back": if (D) { $(".pl.opp").classList.remove("gone"); flash("Соперник вернулся", "good"); } break;
     case "rematch_wait": S.rematch = "wait"; renderRematch(); break;
@@ -268,7 +272,7 @@ function newDuel(m) {
   return { did: m.did, you: m.you, opp: m.opp, stake: m.stake, rounds: m.rounds, need: m.need, total: m.seconds, score: [0, 0], round: 0,
            deadline: 0, results: [], inv: null, att: 2, gapUntil: 0, shield: false, ans: "", lockUntil: 0, smoke: null, hint: null,
            roundActive: false, sentAt: 0, rendNext: 0, oppWrong: 0, ended: false,
-           cfg: m.cfg || { ...DEF_CFG }, cfgText: m.cfg_text || "", board: m.board || null, oppBoard: false, img: "", peeks: 0, peekGap: 0 };
+           cfg: m.cfg || { ...DEF_CFG }, cfgText: m.cfg_text || "", board: m.board || null, oppBoard: false, img: "", peeks: 0, peekGap: 0, marker: 1 };
 }
 function showVS(m) {
   clearTimeout(endTimer); closeModal();
@@ -376,36 +380,91 @@ function renderItems() {
   if (!D) return;
   const inv = D.inv || (S.me && S.me.inv) || {}, now = performance.now(), on = D.cfg.items;
   const att = (k) => (k === "smoke" || k === "clock");
-  const list = ITEM_ORDER.filter((k) => on && (k !== "peek" || !D.opp.bot));
+  const list = ITEM_ORDER.filter((k) => on && ((k !== "peek" && k !== "marker") || !D.opp.bot));
   const items = list.map((k) => {
     const n = inv[k] || 0;
-    const cd = (att(k) && (D.att <= 0 || D.gapUntil > now)) || (k === "peek" && (D.peeks <= 0 || D.peekGap > now));
+    const cd = (att(k) && (D.att <= 0 || D.gapUntil > now)) || (k === "peek" && (D.peeks <= 0 || D.peekGap > now)) || (k === "marker" && D.marker <= 0);
     const cls = (n ? "" : "empty ") + (cd ? "cd " : "") + (k === "shield" && D.shield ? "on" : "");
     return `<button class="it ${cls}" data-item="${k}" title="${esc(itemTitle(k))}">${ITEM_EMOJI[k]}<small>${n}</small></button>`;
   }).join("") || `<span class="noitems">🚫 без предметов</span>`;
-  $("#items").innerHTML = items + `<button class="it" data-act="emote">😼</button><button class="it" data-act="quit">🏳️</button>`;
-  $("#bItems").innerHTML = on ? items : "";
+  const chatBtn = `<button class="it" data-act="chat" title="Чат с соперником">💬${D.unread ? `<small class="unread">${D.unread}</small>` : ""}</button>`;
+  const quitBtn = `<button class="it" data-act="quit" title="Выйти из дуэли">🚪</button>`;
+  $("#items").innerHTML = items + `<button class="it" data-act="emote">😼</button>` + chatBtn + quitBtn;
+  $("#bItems").innerHTML = (on ? items : "") + chatBtn + quitBtn;
 }
 function itemTitle(k) { const it = S.me && S.me.shop && S.me.shop.find((x) => x.key === k); return it ? `${it.name}: ${it.desc}` : k; }
 function onInv(m) {
   if (!D) { if (S.me) { S.me.inv = m.inv; S.me.coins = m.coins; } return; }
   D.inv = m.inv; D.att = m.att; D.shield = m.shield; D.gapUntil = performance.now() + (m.gap || 0);
-  D.peeks = m.peeks == null ? 2 : m.peeks; D.peekGap = performance.now() + (m.peek_gap || 0);
+  D.peeks = m.peeks == null ? 2 : m.peeks; D.peekGap = performance.now() + (m.peek_gap || 0); D.marker = m.marker == null ? 1 : m.marker;
   renderItems(); renderBoard();
   if (m.gap) setTimeout(renderItems, m.gap + 50);
   if (m.peek_gap) setTimeout(renderItems, m.peek_gap + 50);
 }
-$("#bItems").onclick = (e) => { const b = e.target.closest("[data-item]"); if (b) { send({ t: "item", item: b.dataset.item }); hap("light"); } };
+$("#bItems").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.item) { send({ t: "item", item: b.dataset.item }); hap("light"); }
+  else if (b.dataset.act === "chat") openChat();
+  else if (b.dataset.act === "quit") askQuit();
+};
 $("#items").onclick = (e) => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.item) { send({ t: "item", item: b.dataset.item }); hap("light"); }
-  else if (b.dataset.act === "quit") send({ t: "quit" });
+  else if (b.dataset.act === "quit") askQuit();
+  else if (b.dataset.act === "chat") openChat();
   else if (b.dataset.act === "emote") {
     const box = $("#emotes");
     if (box.classList.contains("hidden")) { box.innerHTML = ((S.me && S.me.emotes) || ["😼", "🔥", "😱", "👏", "🤔", "😂"]).map((x) => `<button data-e="${x}">${x}</button>`).join(""); box.classList.remove("hidden"); }
     else box.classList.add("hidden");
   }
 };
+// ------------------------------------------------------------------ выход из дуэли (с подтверждением) и чат с соперником
+function askQuit() {
+  if (!D || D.ended) return;
+  $("#emotes").classList.add("hidden"); closeChat();
+  S.modal = "quit";
+  const stake = D.stake ? ` Ставка (${D.stake} 🪙) уйдёт сопернику.` : "";
+  sheet("🚪 Выйти из дуэли?", `<p>Тебе засчитают поражение.${stake}</p>
+    <div class="quitRow"><button class="btn green" data-close="1">Остаться</button><button class="btn red" id="quitYes">Выйти</button></div>`);
+  $("#modal").classList.remove("hidden");
+}
+$("#sheet").addEventListener("click", (e) => {
+  if (!e.target.closest("#quitYes")) return;
+  closeModal(); send({ t: "quit", confirm: true }); hap("warning");
+});
+const chatOpen = () => !$("#chat").classList.contains("hidden");
+function renderChat() {
+  const log = $("#chatLog"), list = (D && D.chat) || [];
+  log.innerHTML = list.length ? list.map((c) => `<div class="cm ${c.who}"><span>${esc(c.text)}</span></div>`).join("")
+    : `<p class="muted chatEmpty">Напиши сопернику — он увидит сообщение сразу. Будь вежлив 😺</p>`;
+  log.scrollTop = log.scrollHeight;
+}
+function openChat() {
+  if (!D || D.ended) return;
+  $("#emotes").classList.add("hidden");
+  D.unread = 0; renderItems(); renderChat();
+  $("#chat").classList.remove("hidden");
+  setTimeout(() => $("#chatIn").focus(), 60);
+}
+function closeChat() { $("#chat").classList.add("hidden"); $("#chatIn").blur(); }
+function addChat(who, text) {
+  if (!D || !text) return;
+  (D.chat = D.chat || []).push({ who, text }); if (D.chat.length > 60) D.chat.shift();
+  if (who === "opp" && !chatOpen()) { D.unread = (D.unread || 0) + 1; flash("💬 " + D.opp.name + ": " + (text.length > 50 ? text.slice(0, 50) + "…" : text), "info"); hap("light"); renderItems(); }
+  if (chatOpen()) renderChat();
+}
+$("#chatX").onclick = closeChat;
+let chatSentAt = 0;
+$("#chatForm").onsubmit = (e) => {
+  e.preventDefault();
+  const inp = $("#chatIn"), text = inp.value.replace(/\s+/g, " ").trim().slice(0, 120);
+  if (!text || !D || D.ended) return;
+  if (performance.now() - chatSentAt < 900) { toast("Не так быстро 😺"); return; }
+  chatSentAt = performance.now();
+  if (!send({ t: "chat", text })) { toast("Нет связи, попробуй ещё раз", true); return; }
+  addChat("you", text); inp.value = ""; inp.focus();
+};
+
 $("#emotes").onclick = (e) => { const b = e.target.closest("[data-e]"); if (!b) return; send({ t: "emote", e: b.dataset.e }); bubble("you", b.dataset.e); $("#emotes").classList.add("hidden"); };
 function bubble(who, e) {
   const el = $(`.pl.${who} .bubble`); if (!el) return;
@@ -623,7 +682,7 @@ applyZoom();
 // У каждого игрока своя закрытая комната на сервере доски. Свою доску рисуем в iframe (board.html?dm=1); чужая закрыта,
 // пока не куплено «👀 подглядеть» — тогда сервер открывает её на 10 секунд только для чтения.
 const B = { open: false, ready: false, peekT: null };
-const boardUrl = (room, ws, extra) => `board.html?room=${encodeURIComponent(room)}&ws=${encodeURIComponent(ws)}&dm=1${extra || ""}&v=41`;
+const boardUrl = (room, ws, extra) => `board.html?room=${encodeURIComponent(room)}&ws=${encodeURIComponent(ws)}&dm=1${extra || ""}&v=42`;
 function boardPost(msg) { try { const w = $("#bMine").contentWindow; if (w && B.ready) w.postMessage(msg, location.origin); } catch (e) {} }
 function postRound() { if (D && D.img && D.roundActive) boardPost({ dm: "round", n: D.round, img: D.img }); }
 window.addEventListener("message", (e) => {
@@ -667,20 +726,20 @@ function renderBoard() {
   $("#oppDot").classList.toggle("hidden", !(human && D.oppBoard));
   $("#bScore").textContent = `${D.score[0]} : ${D.score[1]}`;
   $("#bOppTitle").textContent = "Доска: " + D.opp.name;
-  $("#bOppSub").textContent = B.peek ? "👀 подглядываешь" : "закрыта";
+  $("#bOppSub").textContent = B.peek ? (B.peek.gf ? "🖍 рисуешь красным" : "👀 подглядываешь") : "закрыта";
   const n = (D.inv && D.inv.peek) || 0, can = D.cfg.items && n > 0 && D.peeks > 0;
   $("#bPeekN").textContent = D.cfg.items ? `· ${n} шт.` : "";
   $("#bPeek").disabled = !D.cfg.items; $("#bPeek").classList.toggle("dim", !can);
   $("#bPeek").title = D.cfg.items ? "Открыть доску соперника на 10 секунд" : "В этой дуэли предметы отключены";
 }
-function startPeek(m) {
+function startPeek(m, gf) {                               // gf — 🖍 маркер: та же панель, но можно рисовать (красным), и время на экране своё
   if (!D) return;
   endPeek();
   if (!B.open) openBoard();
-  B.peek = { until: performance.now() + m.ms };
-  const f = $("#bOpp"); f.src = boardUrl(m.room, m.ws, "&ro=1"); f.classList.remove("hidden");
+  B.peek = { until: performance.now() + m.ms, gf: !!gf };
+  const f = $("#bOpp"); f.src = boardUrl(m.room, m.ws, gf ? "&gf=1" : "&ro=1"); f.classList.remove("hidden");
   $("#bCover").classList.add("hidden"); $("#peekTimer").classList.remove("hidden");
-  const upd = () => { const left = Math.ceil((B.peek.until - performance.now()) / 1000); if (left <= 0) return endPeek(); $("#peekTimer").textContent = `👀 ещё ${left} с`; };
+  const upd = () => { const left = Math.ceil((B.peek.until - performance.now()) / 1000); if (left <= 0) return endPeek(); $("#peekTimer").textContent = `${B.peek.gf ? "🖍 рисуй! ещё" : "👀 ещё"} ${left} с`; };
   upd(); B.peekT = setInterval(upd, 250); renderBoard(); hap("light");
 }
 function endPeek() {

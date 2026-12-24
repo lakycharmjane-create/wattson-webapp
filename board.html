@@ -92,6 +92,8 @@
     body.dm #top, body.dm #ans, body.dm #aip, body.dm #aib, body.dm #tasks, body.dm #fview, body.dm #help { display: none !important; }
     body.dm.ro #tools, body.dm.ro #cp { display: none !important; }
     body.dm.ro #cv { cursor: grab; }
+    body.dm.gf #tools, body.dm.gf #cp { display: none !important; }
+    body.dm.gf #cv { cursor: crosshair; }
     @media (max-width: 760px) {
       #tools { left: 0; right: 0; top: auto; bottom: 0; transform: none; flex-direction: row; border-radius: 14px 14px 0 0; max-height: none; max-width: 100%; overflow-x: auto; overflow-y: hidden; align-items: center; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
       .sep { width: 1px; height: 26px; margin: 0 3px; }
@@ -272,6 +274,6 @@
       <p style="color:var(--muted);font-size:13px;margin:10px 0 0">Картинки и текст можно двигать, у картинки есть уголок для изменения размера. Файлы можно перетащить прямо на доску.</p>
     </div>
   </div>
-  <script src="board.js?v=42"></script>
+  <script src="board.js?v=43"></script>
 </body>
 </html>

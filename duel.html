@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Дуэли</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="duel.css?v=5">
+  <link rel="stylesheet" href="duel.css?v=7">
 </head>
 <body>
   <div id="app">
@@ -204,8 +204,16 @@
 
     <!-- окна -->
     <div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
+    <div class="chat hidden" id="chat">
+      <div class="chatHead"><b>💬 Чат с соперником</b><button class="x" id="chatX">✕</button></div>
+      <div class="chatLog" id="chatLog"></div>
+      <form class="chatForm" id="chatForm" autocomplete="off">
+        <input id="chatIn" type="text" maxlength="120" placeholder="Написать сопернику…" enterkeyhint="send">
+        <button class="btn blue" type="submit">➤</button>
+      </form>
+    </div>
     <div class="toast hidden" id="toast"></div>
   </div>
-  <script src="duel.js?v=5"></script>
+  <script src="duel.js?v=7"></script>
 </body>
 </html>
