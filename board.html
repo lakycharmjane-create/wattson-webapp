@@ -95,14 +95,17 @@
     body.dm.gf #tools, body.dm.gf #cp { display: none !important; }
     body.dm.gf #cv { cursor: crosshair; }
     /* переключатель стиля (слева сверху) и «Классика» — изначальный вид с эмодзи */
-    #styleSw { position: fixed; left: 12px; top: 12px; z-index: 6; display: flex; border-radius: 9px; overflow: hidden; background: var(--panel); box-shadow: var(--shadow); }
-    #styleSw button { border: 0; background: none; padding: 6px 10px; font: 700 12px system-ui, sans-serif; color: var(--muted); cursor: pointer; }
-    #styleSw button.on { background: var(--blue-bg); color: var(--blue); }
+    .sw2 { display: flex; border-radius: 9px; overflow: hidden; background: var(--panel); box-shadow: var(--shadow); }
+    .sw2 button { border: 0; background: none; padding: 6px 10px; font: 700 12px system-ui, sans-serif; color: var(--muted); cursor: pointer; }
+    .sw2 button.on { background: var(--blue-bg); color: var(--blue); }
     body:not([data-world]) [data-emoji] > .ic { display: none; }
     body:not([data-world]) [data-emoji]::before { content: attr(data-emoji); }
     body:not([data-world]) .btn[data-emoji]::before { margin-right: 6px; }
     body:not([data-world]) .th b::before { content: "📚 "; }
-    body.dm #styleSw { display: none; }
+    #tl { position: fixed; left: 12px; top: 12px; z-index: 7; display: flex; gap: 8px; align-items: flex-end; }
+    body.dm #tl { display: none; }
+    @media (min-width: 761px) { #top { max-width: calc(100% - 350px); } }
+    @media (max-width: 760px) { #top { top: 48px; } #tasks { top: 150px; } #tl .sw2 button { padding: 5px 8px; font-size: 11px; } }
     @media (min-width: 761px) { #tools { top: calc(50% + 20px); max-height: calc(100% - 84px); } body.dm #tools { top: 50%; max-height: calc(100% - 24px); } }
     @media (max-width: 760px) {
       #tools { left: 0; right: 0; top: auto; bottom: 0; transform: none; flex-direction: row; border-radius: 14px 14px 0 0; max-height: none; max-width: 100%; overflow-x: auto; overflow-y: hidden; align-items: center; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
@@ -149,14 +152,15 @@
   <script>try{if(window.parent!==window||sessionStorage.getItem("w_gate"))document.documentElement.setAttribute("data-gate-done","");else sessionStorage.setItem("w_gate","1")}catch(e){}</script>
   <link rel="stylesheet" href="worlds.css?v=3" data-w98>
   <link rel="stylesheet" href="world1.css?v=6" data-w98>
-  <link rel="stylesheet" href="board1.css?v=5" data-w98>
+  <link rel="stylesheet" href="board1.css?v=6" data-w98>
   <script>(function(){var s="w98";try{s=localStorage.getItem("wb_style")||"w98"}catch(e){}if(window.parent!==window)s="w98";window.__wbStyle=s;if(s==="classic")[].forEach.call(document.querySelectorAll("link[data-w98]"),function(l){l.disabled=true})})();</script>
 </head>
 <body data-world="1" data-gate="Мир 1 · Доска">
   <script>if(window.__wbStyle==="classic")document.body.removeAttribute("data-world")</script>
   <canvas id="cv"></canvas>
 
-  <div id="styleSw" role="tablist" aria-label="Стиль доски"><button data-st="w98" class="on" role="tab">Win98</button><button data-st="classic" role="tab">Классика</button></div>
+  <div id="tl"><div id="styleSw" class="sw2" role="tablist" aria-label="Стиль доски"><button data-st="w98" class="on" role="tab">Win98</button><button data-st="classic" role="tab">Классика</button></div>
+  <div id="bgSw" class="sw2" role="tablist" aria-label="Фон доски"><button data-bg="light" class="on" role="tab" title="Светло-серый фон">Светлый</button><button data-bg="dark" role="tab" title="Тёмно-серый фон">Тёмный</button></div></div>
 
   <div class="panel" id="tools">
     <button class="tb on" data-tool="select" title="Выбрать / двигать (V)" data-emoji="🖱️"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=3#i-cursor"/></svg><kbd>V</kbd></button>
@@ -293,7 +297,7 @@
       <p style="color:var(--muted);font-size:13px;margin:10px 0 0">Картинки и текст можно двигать, у картинки есть уголок для изменения размера. Файлы можно перетащить прямо на доску.</p>
     </div>
   </div>
-  <script src="board.js?v=48"></script>
+  <script src="board.js?v=50"></script>
   <script>
     (function () {
       var sw = document.getElementById("styleSw"), links = document.querySelectorAll("link[data-w98]");
