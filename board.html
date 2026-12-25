@@ -98,7 +98,7 @@
     .sw2 { display: flex; border-radius: 9px; overflow: hidden; background: var(--panel); box-shadow: var(--shadow); }
     .sw2 button { border: 0; background: none; padding: 6px 10px; font: 700 12px system-ui, sans-serif; color: var(--muted); cursor: pointer; }
     .sw2 button.on { background: var(--blue-bg); color: var(--blue); }
-    body:not([data-world]) [data-emoji] > .ic { display: none; }
+    body:not([data-world]) [data-emoji] > .ic, body:not([data-world]) .sw .ic { display: none; }
     body:not([data-world]) [data-emoji]::before { content: attr(data-emoji); }
     body:not([data-world]) .btn[data-emoji]::before { margin-right: 6px; }
     body:not([data-world]) .th b::before { content: "📚 "; }
@@ -152,7 +152,7 @@
   <script>try{if(window.parent!==window||sessionStorage.getItem("w_gate"))document.documentElement.setAttribute("data-gate-done","");else sessionStorage.setItem("w_gate","1")}catch(e){}</script>
   <link rel="stylesheet" href="worlds.css?v=3" data-w98>
   <link rel="stylesheet" href="world1.css?v=6" data-w98>
-  <link rel="stylesheet" href="board1.css?v=6" data-w98>
+  <link rel="stylesheet" href="board1.css?v=7" data-w98>
   <script>(function(){var s="w98";try{s=localStorage.getItem("wb_style")||"w98"}catch(e){}if(window.parent!==window)s="w98";window.__wbStyle=s;if(s==="classic")[].forEach.call(document.querySelectorAll("link[data-w98]"),function(l){l.disabled=true})})();</script>
 </head>
 <body data-world="1" data-gate="Мир 1 · Доска">
@@ -163,12 +163,12 @@
   <div id="bgSw" class="sw2" role="tablist" aria-label="Фон доски"><button data-bg="light" class="on" role="tab" title="Светло-серый фон">Светлый</button><button data-bg="dark" role="tab" title="Тёмно-серый фон">Тёмный</button></div></div>
 
   <div class="panel" id="tools">
-    <button class="tb on" data-tool="select" title="Выбрать / двигать (V)" data-emoji="🖱️"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=3#i-cursor"/></svg><kbd>V</kbd></button>
-    <button class="tb" data-tool="hand" title="Рука — двигать доску (H или пробел)" data-emoji="✋"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=3#i-move"/></svg><kbd>H</kbd></button>
-    <button class="tb" data-tool="pen" title="Карандаш (P)" data-emoji="✏️"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=3#i-pencil"/></svg><kbd>P</kbd></button>
-    <button class="tb" data-tool="eraser" title="Ластик (E)" data-emoji="🧽"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=3#i-eraser"/></svg><kbd>E</kbd></button>
-    <button class="tb" data-tool="text" title="Текст (T)" data-emoji="🔤"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=3#i-textA"/></svg><kbd>T</kbd></button>
-    <button class="tb" id="imgBtn" title="Фото из галереи / файла (I)" data-emoji="🖼️"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=3#i-image"/></svg><kbd>I</kbd></button>
+    <button class="tb on" data-tool="select" title="Выбрать / двигать (V)" data-emoji="🖱️"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=4#i-cursor"/></svg><kbd>V</kbd></button>
+    <button class="tb" data-tool="hand" title="Рука — двигать доску (H или пробел)" data-emoji="✋"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=4#i-move"/></svg><kbd>H</kbd></button>
+    <button class="tb" data-tool="pen" title="Карандаш (P)" data-emoji="✏️"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=4#i-pencil"/></svg><kbd>P</kbd></button>
+    <button class="tb" data-tool="eraser" title="Ластик (E)" data-emoji="🧽"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=4#i-eraser"/></svg><kbd>E</kbd></button>
+    <button class="tb" data-tool="text" title="Текст (T)" data-emoji="🔤"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=4#i-textA"/></svg><kbd>T</kbd></button>
+    <button class="tb" id="imgBtn" title="Фото из галереи / файла (I)" data-emoji="🖼️"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=4#i-image"/></svg><kbd>I</kbd></button>
     <div class="sep"></div>
     <span class="sw on" data-c="#222222" style="background:#222222" title="Чёрный (1)"></span>
     <span class="sw" data-c="#ffffff" style="background:#ffffff" title="Белый (2)"></span>
@@ -177,16 +177,16 @@
     <span class="sw" data-c="#43a047" style="background:#43a047" title="5"></span>
     <span class="sw" data-c="#fb8c00" style="background:#fb8c00" title="6"></span>
     <span class="sw" data-c="#8e24aa" style="background:#8e24aa" title="7"></span>
-    <span class="sw rainbow" id="custom" title="Любой цвет — цветовой круг (C)"></span>
+    <span class="sw rainbow" id="custom" title="Любой цвет — цветовой круг (C)"><svg class="ic" aria-hidden="true"><use href="icons.svg?v=4#i-dropper"/></svg></span>
     <div class="wd" id="wd">
       <i data-w="2" title="Тонко ( [ )"><b style="width:4px;height:4px"></b></i>
       <i data-w="4" class="on" title="Средне"><b style="width:8px;height:8px"></b></i>
       <i data-w="9" title="Толсто ( ] )"><b style="width:14px;height:14px"></b></i>
     </div>
     <div class="sep"></div>
-    <button class="tb" id="undo" title="Отменить (Ctrl+Z)" data-emoji="↩️"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=3#i-undo"/></svg></button>
-    <button class="tb" id="redo" title="Повторить (Ctrl+Shift+Z)" data-emoji="↪️"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=3#i-redo"/></svg></button>
-    <button class="tb" id="clear" title="Очистить всю доску" data-emoji="🗑️"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=3#i-trash"/></svg></button>
+    <button class="tb" id="undo" title="Отменить (Ctrl+Z)" data-emoji="↩️"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=4#i-undo"/></svg></button>
+    <button class="tb" id="redo" title="Повторить (Ctrl+Shift+Z)" data-emoji="↪️"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=4#i-redo"/></svg></button>
+    <button class="tb" id="clear" title="Очистить всю доску" data-emoji="🗑️"><svg class="ic l" aria-hidden="true"><use href="icons.svg?v=4#i-trash"/></svg></button>
   </div>
 
   <div class="panel" id="top">
@@ -194,8 +194,8 @@
     <button class="btn ghost" id="invite">Позвать друга</button>
     <input id="code" maxlength="12" placeholder="Код ФИПИ" autocomplete="off" spellcheck="false" title="Код задачи ФИПИ (F)">
     <button class="btn" id="load">Загрузить</button>
-    <button class="btn" id="aiBtn" title="Позвать кота Ваттсона — ИИ-помощника" data-emoji="🐱"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=3#i-cat"/></svg> Помощь ИИ</button>
-    <button class="btn ghost" id="tasksBtn" title="Список задач (G)" data-emoji="📚"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=3#i-book"/></svg> Задачи</button>
+    <button class="btn" id="aiBtn" title="Позвать кота Ваттсона — ИИ-помощника" data-emoji="🐱"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=4#i-cat"/></svg> Помощь ИИ</button>
+    <button class="btn ghost" id="tasksBtn" title="Список задач (G)" data-emoji="📚"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=4#i-book"/></svg> Задачи</button>
     <button class="btn ghost sq" id="helpBtn" title="Горячие клавиши (?)">?</button>
   </div>
 
@@ -203,19 +203,19 @@
     <button class="tb" id="zout" title="Отдалить (−)">−</button>
     <span id="zv" title="Сбросить масштаб (0)">100%</span>
     <button class="tb" id="zin" title="Приблизить (+)">+</button>
-    <button class="tb" id="fit" title="Показать всё (Shift+1)" data-emoji="⛶"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=3#i-fit"/></svg></button>
+    <button class="tb" id="fit" title="Показать всё (Shift+1)" data-emoji="⛶"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=4#i-fit"/></svg></button>
   </div>
 
   <!-- цветовой круг: угол = оттенок, расстояние от центра = насыщенность, ползунок = яркость -->
   <div class="panel" id="cp" style="display:none">
     <canvas id="wheel" width="180" height="180"></canvas>
     <input type="range" id="val" min="0" max="100" value="100" title="Яркость">
-    <div class="cprow"><span id="cprev"></span><b id="chex">#222222</b><button class="btn sq" id="cpok" title="Готово" data-emoji="✓"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=3#i-check"/></svg></button></div>
+    <div class="cprow"><span id="cprev"></span><b id="chex">#222222</b><button class="btn sq" id="cpok" title="Готово" data-emoji="✓"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=4#i-check"/></svg></button></div>
   </div>
 
   <!-- список задач ФИПИ -->
   <div class="panel" id="tasks" style="display:none">
-    <div class="th"><b>Задачи</b><span id="tcount"></span><button class="btn ghost sq" id="tmapBtn" title="Карта тем" data-emoji="🗺"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=3#i-pin"/></svg></button><button class="btn ghost sq" id="tclose">×</button></div>
+    <div class="th"><b>Задачи</b><span id="tcount"></span><button class="btn ghost sq" id="tmapBtn" title="Карта тем" data-emoji="🗺"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=4#i-pin"/></svg></button><button class="btn ghost sq" id="tclose">×</button></div>
     <input id="tq" placeholder="Поиск по тексту или коду" autocomplete="off">
     <div id="tbar"></div>
     <div id="tsum"></div>
@@ -224,7 +224,7 @@
     <div id="schips"></div>
     <div id="tlist"></div>
     <div id="tmap"></div>
-    <div style="margin-top:6px"><button class="btn" id="trandom" style="width:100%;justify-content:center" data-emoji="🎲"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=3#i-dice"/></svg> Случайная задача</button></div>
+    <div style="margin-top:6px"><button class="btn" id="trandom" style="width:100%;justify-content:center" data-emoji="🎲"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=4#i-dice"/></svg> Случайная задача</button></div>
   </div>
 
   <!-- повторение формул — окно поверх доски -->
@@ -241,7 +241,7 @@
 
   <!--  Ваттсон: окно общения -->
   <div class="panel" id="aip">
-    <div class="th"><img src="cat.png" alt=""><b>Ваттсон <span id="aiBond" title="Дружба с Ваттсоном"></span></b><button class="btn ghost sq" id="aiKeyBtn" title="Ключ ИИ" data-emoji="🔑"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=3#i-key"/></svg></button><button class="btn ghost sq" id="aiClean" title="Стереть красные пометки Ваттсона" data-emoji="🧽"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=3#i-eraser"/></svg></button><button class="btn ghost sq" id="aiClose">×</button></div>
+    <div class="th"><img src="cat.png" alt=""><b>Ваттсон <span id="aiBond" title="Дружба с Ваттсоном"></span></b><button class="btn ghost sq" id="aiKeyBtn" title="Ключ ИИ" data-emoji="🔑"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=4#i-key"/></svg></button><button class="btn ghost sq" id="aiClean" title="Стереть красные пометки Ваттсона" data-emoji="🧽"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=4#i-eraser"/></svg></button><button class="btn ghost sq" id="aiClose">×</button></div>
     <div id="aisetup">
       <div class="big">Чтобы Ваттсон отвечал, нужен твой бесплатный ключ</div>
       <div class="hurry"> Это дело <b>двух минут</b> — не закрывай окно и не откладывай: сделаешь один раз и дальше всё работает само.</div>
@@ -269,7 +269,7 @@
     </div>
     <div id="ailog"></div>
     <div id="aiq"><button class="btn ghost" id="qCheck">Проверь решение</button><button class="btn ghost" id="qGiven">Что дано?</button><button class="btn ghost" id="qFormula">Формула?</button><button class="btn ghost" id="qUnits">Единицы</button><button class="btn ghost" id="qScheme">Схема</button><button class="btn ghost" id="qForces">Силы</button><button class="btn ghost" id="qFormat">Оформление</button><button class="btn ghost" id="qHint">Подсказка 1</button></div>
-    <div id="airow"><input id="aiIn" placeholder="Спроси Ваттсона…" autocomplete="off" maxlength="600"><button class="btn" id="aiGo" data-emoji="▶"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=3#i-arrow"/></svg></button></div>
+    <div id="airow"><input id="aiIn" placeholder="Спроси Ваттсона…" autocomplete="off" maxlength="600"><button class="btn" id="aiGo" data-emoji="▶"><svg class="ic " aria-hidden="true"><use href="icons.svg?v=4#i-arrow"/></svg></button></div>
   </div>
   <div id="aib"></div>
 
@@ -297,7 +297,7 @@
       <p style="color:var(--muted);font-size:13px;margin:10px 0 0">Картинки и текст можно двигать, у картинки есть уголок для изменения размера. Файлы можно перетащить прямо на доску.</p>
     </div>
   </div>
-  <script src="board.js?v=50"></script>
+  <script src="board.js?v=51"></script>
   <script>
     (function () {
       var sw = document.getElementById("styleSw"), links = document.querySelectorAll("link[data-w98]");

@@ -29,7 +29,7 @@ function toast(text, ms = 2200) { const t = $("toast"); t.textContent = text; t.
 const cv = $("cv"), ctx = cv.getContext("2d");
 let dpr = 1, VW = 0, VH = 0;
 const cam = { x: -200, y: -150, z: 1 };
-const PIC = (n, c) => `<svg class="ic ${c || ""}" aria-hidden="true"><use href="icons.svg?v=3#i-${n}"/></svg>`;
+const PIC = (n, c) => `<svg class="ic ${c || ""}" aria-hidden="true"><use href="icons.svg?v=4#i-${n}"/></svg>`;
 const objs = new Map();                       // id → объект (порядок = порядок наложения)
 let selected = null;                          // id выделенного объекта
 let tool = "select", color = "#222222", brush = 4;

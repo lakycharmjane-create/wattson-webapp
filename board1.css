@@ -124,3 +124,12 @@ body[data-world="1"] .sw2 button { position: relative; margin-bottom: 2px; paddi
   clip-path: polygon(0 100%, 0 3px, 1px 3px, 1px 2px, 2px 2px, 2px 1px, 3px 1px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 1px, calc(100% - 2px) 1px, calc(100% - 2px) 2px, calc(100% - 1px) 2px, calc(100% - 1px) 3px, 100% 3px, 100% 100%); }
 body[data-world="1"] .sw2 button.on { z-index: 2; margin: 0 -2px 0; padding: 5px 10px 5px; background: #C0C0C0; color: #000; font-weight: 700; }
 body[data-world="1"] .sw2 button.on:first-child { margin-left: 0; }
+
+/* набор инструментов в духе MS Paint 95 (правка 25.12): чёткая сетка, без подсказок-букв на иконках, вдавленная активная кнопка */
+body[data-world="1"] .tb kbd { display: none; }
+body[data-world="1"] .tb .ic { filter: none; width: 32px; height: 32px; image-rendering: pixelated; }
+body[data-world="1"] .tb.on { background-color: #FFFFFF; background-image: repeating-conic-gradient(#E0E0E0 0 25%, #FFFFFF 0 50%); background-size: 2px 2px;
+  box-shadow: inset 1px 1px #808080, inset -1px -1px #FFFFFF, inset 2px 2px #0A0A0A; }
+body[data-world="1"] .sw.rainbow { background: #C0C0C0; box-shadow: var(--bevel-up); display: flex; align-items: center; justify-content: center; }
+body[data-world="1"] .sw.rainbow .ic { width: 16px; height: 16px; filter: none; }
+body[data-world="1"] .sw.rainbow.on, body[data-world="1"] .sw.rainbow:active { box-shadow: var(--bevel-dn); }
