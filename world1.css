@@ -292,11 +292,11 @@ body[data-world="1"] { --ok: #377E22; --bad: #EA3323; --pink: #EA3323; --cobalt:
 
 /* ===== §9 «Рабочий стол-коллаж»: обои Bliss + стикеры-вырезки ===== */
 /* обои 16:9 на всю вкладку: тянутся вместе с окном браузера, без разрезов по краям */
-body[data-world="1"]:not(:has(#s-battle.on)):not(:has(#s-vs.on)) {
+body[data-world="1"] {
   background: #3a82d8 url("img/w1/bliss.jpg?v=2") center bottom / cover no-repeat fixed;
   image-rendering: pixelated;
 }
-body[data-world="1"]:not(:has(#s-battle.on)):not(:has(#s-vs.on)) #app { background: transparent; }
+body[data-world="1"] #app, body[data-world="1"] #app.dots-dark { background: transparent !important; }
 .w1-stickers { position: absolute; inset: 0; pointer-events: none; z-index: 1; display: none; overflow: hidden; }
 #app:has(#s-lobby.on) .w1-stickers, #app:has(#s-queue.on) .w1-stickers, #app:has(#s-invite.on) .w1-stickers,
 #app:has(#s-conn.on) .w1-stickers, #app:has(#s-result.on) .w1-stickers { display: block; }
@@ -350,3 +350,43 @@ body[data-world="1"]:not(:has(#s-battle.on)):not(:has(#s-vs.on)) #app { backgrou
 /* 3. подписи: в окнах — тёмные, на траве — белые с жёсткой тенью */
 [data-world="1"] #s-lobby .card .hint, [data-world="1"] #s-lobby .wnd .hint, [data-world="1"] #s-lobby #playHint { color: #222222 !important; text-shadow: none !important; }
 [data-world="1"] #s-lobby #dailyHint, [data-world="1"] #s-lobby .lcol > .hint { color: #FFFFFF !important; text-shadow: 1px 1px 0 #000000 !important; }
+
+/* ===== правка 25.12 (4): обои и в бою; VS = два окна Win98 + диалог «Дуэль.exe» ===== */
+/* бой: шапка со счётом — серая плашка, статус — белым с тенью */
+[data-world="1"] #s-battle .hud { background: #C0C0C0; box-shadow: var(--bevel-up); color: #000; padding: 6px 10px; margin-bottom: 6px; }
+[data-world="1"] #s-battle .hud :is(.pn, .score, .score b, .score span, .timer, .pips) { color: #000; text-shadow: none; }
+[data-world="1"] #s-battle .status { color: #FFFFFF; text-shadow: 1px 1px 0 #000; }
+
+/* VS */
+[data-world="1"] .vs { padding: 14px; gap: 12px; justify-content: center; align-items: center; }
+[data-world="1"] .vsSide, [data-world="1"] .vsMid {
+  position: relative; background: #C0C0C0 !important; color: #000 !important; box-shadow: var(--bevel-up);
+  padding: 34px 14px 14px; flex: 1; max-width: 340px; width: 100%; animation: w1-open .24s steps(3, end) both;
+}
+[data-world="1"] .vsSide.opp { animation-delay: .1s; }
+[data-world="1"] .vsMid { flex: 0 0 auto; max-width: 300px; animation-delay: .18s; padding: 34px 16px 16px; }
+@keyframes w1-open { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+[data-world="1"] :is(.vsSide, .vsMid)::before {
+  position: absolute; left: 3px; right: 3px; top: 3px; height: 20px; padding: 2px 6px; font: 700 12px/16px var(--f-text); color: #fff;
+  background: linear-gradient(90deg, #00007A, #387EF7); text-align: left; box-sizing: border-box;
+}
+[data-world="1"] .vsSide.you::before { content: "Ты.exe"; }
+[data-world="1"] .vsSide.opp::before { content: "Соперник.exe"; background: linear-gradient(90deg, #808080, #A0A0A0); }
+[data-world="1"] .vsMid::before { content: "Дуэль.exe"; }
+[data-world="1"] :is(.vsSide, .vsMid)::after {
+  content: "×"; position: absolute; right: 6px; top: 5px; width: 18px; height: 16px; display: flex; align-items: center; justify-content: center;
+  background: #C0C0C0; color: #000; font: 700 14px/1 var(--f-text); box-shadow: var(--bevel-up);
+}
+[data-world="1"] .vsSide .n { color: #000080; text-shadow: none; }
+[data-world="1"] .vsSide .l { color: #000; }
+[data-world="1"] .vsSide .av { box-shadow: var(--bevel-dn); }
+[data-world="1"] .vsText { color: #000080; text-shadow: 2px 2px 0 #FFFFFF; }
+[data-world="1"] .vsStake, [data-world="1"] .vsCfg { color: #000; }
+[data-world="1"] .vsCfg { background: #FFFFE1; box-shadow: 0 0 0 1px #000; padding: 4px 8px; margin-top: 6px; }
+[data-world="1"] .vsCount { color: #000; background: #FFFFFF; box-shadow: var(--bevel-dn); text-shadow: none; margin-top: 8px; min-height: 52px; line-height: 52px; font-size: 44px; }
+@media (min-width: 700px) { [data-world="1"] .vs { flex-direction: row; } [data-world="1"] .vsMid { width: 260px; } }
+
+/* подпись под «Мои предметы» не должна зависеть от того, куда попал горизонт обоев: тёмная плашка */
+[data-world="1"] #s-lobby #dailyHint:not(:empty) {
+  align-self: center; background: rgba(0, 0, 0, .62); padding: 5px 12px; box-shadow: 0 0 0 1px #000; max-width: 94%;
+}
