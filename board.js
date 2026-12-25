@@ -220,8 +220,8 @@ function drawStroke(o) {
   ctx.stroke();
 }
 
-// фон доски: светло-серый / тёмно-серый (запоминается); в дуэли — как раньше
-const BGC = { light: ["#E6E6E6", "#C4C4C4"], dark: ["#383838", "#515151"] };
+// фон доски: белый / тёмно-серый, как был (запоминается); в дуэли — как раньше
+const BGC = { light: ["#ffffff", "#d3d7de"], dark: ["#262a31", "#3a3f48"] };
 let bgMode = (() => { try { const s = localStorage.getItem("wb_bg"); if (s === "light" || s === "dark") return s; } catch (e) {} return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; })();
 const inkc = (c) => (bgMode === "dark" && !DM && (c === "#222222" || c === "#222" || c === "#000000" || c === "#000")) ? "#EDEDED" : c;   // чёрные чернила на тёмном фоне светлеют
 function setBg(m, save) {
