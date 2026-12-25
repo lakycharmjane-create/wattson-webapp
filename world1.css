@@ -282,5 +282,10 @@ body[data-world="1"] { --ok: #377E22; --bad: #EA3323; --pink: #EA3323; --cobalt:
 [data-world="1"] :is(.tiles .ic, .bag .ic, .pill .ic, .opt-btn .ic, .stake .ic, .it .ic, .loot .ic, .rl .ic) { filter: none !important; }
 [data-world="1"] .tiles .tile .ic { width: 32px; height: 32px; }
 [data-world="1"] .tiles .tile { color: #FFF; }
-#gfx { position: fixed; inset: 0; z-index: 998; pointer-events: none; overflow: hidden; }
-#gfx i { position: absolute; display: block; mix-blend-mode: screen; }
+
+/* переход на дуэль: выключение старого ЭЛТ-телевизора */
+#crt { position: fixed; inset: 0; z-index: 998; pointer-events: none; overflow: hidden; }
+#crt .ct, #crt .cb { position: absolute; left: 0; right: 0; height: 50.4%; background: #000; will-change: transform; }
+#crt .ct { top: 0; } #crt .cb { bottom: 0; }
+#crt .cl { position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: #fff; opacity: 0; box-shadow: 0 -1px 0 #75FBFE, 0 1px 0 #EA3323; }
+#crt .cd { position: absolute; left: calc(50% - 3px); top: calc(50% - 3px); width: 6px; height: 6px; background: #fff; opacity: 0; }

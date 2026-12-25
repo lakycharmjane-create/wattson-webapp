@@ -38,32 +38,35 @@
   function runIn(root) { if (root.matches && root.matches(TARGETS)) run(root); (root.querySelectorAll ? root.querySelectorAll(TARGETS) : []).forEach(run); }
 
 
-  // полноэкранный глитч при переходе на дуэль: цветные полосы-разрывы, красно-голубой разнос и дёрганье экрана
-  var BARS = ['#EA3323', '#75FBFE', '#0000F6', '#FFFF55', '#75FB4E', '#FFFFFF'];
-  function screenGlitch(ms) {
-    var app = document.getElementById('app'); if (!app || document.getElementById('gfx')) return;
-    var fx = document.createElement('div'); fx.id = 'gfx'; document.body.appendChild(fx);
-    var t0 = performance.now(), prev = 0;
-    function frame(now) {
-      var k = now - t0;
-      if (k >= ms) { fx.remove(); app.style.transform = ''; app.style.filter = ''; return; }
-      if (now - prev > 55) {
-        prev = now; var html = '';
-        for (var i = 0; i < 7; i++) {
-          var top = Math.random() * 100, h = 2 + Math.random() * 14, c = BARS[Math.floor(Math.random() * BARS.length)];
-          html += '<i style="top:' + top.toFixed(1) + '%;height:' + h.toFixed(1) + '%;background:' + c + ';opacity:' + (0.35 + Math.random() * 0.55).toFixed(2) + ';left:' + (Math.random() < .5 ? 0 : (Math.random() * 30).toFixed(0)) + '%;right:' + (Math.random() < .5 ? 0 : (Math.random() * 30).toFixed(0)) + '%"></i>';
-        }
-        fx.innerHTML = html;
-        var fade = 1 - k / ms, dx = (Math.random() * 2 - 1) * 14 * fade;
-        app.style.transform = 'translateX(' + dx.toFixed(1) + 'px) skewX(' + ((Math.random() * 2 - 1) * 4 * fade).toFixed(1) + 'deg)';
-        app.style.filter = 'drop-shadow(' + (4 * fade).toFixed(1) + 'px 0 #EA3323) drop-shadow(' + (-4 * fade).toFixed(1) + 'px 0 #75FBFE)';
-      }
-      requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
+  // переход на дуэль — «выключили старый телевизор»: экран схлопывается в светящуюся линию, линия — в точку, затем включение
+  function crtOff(ms) {
+    if (document.getElementById('crt') || !document.body.animate) return;
+    var k = (ms || 700) / 700;
+    var o = document.createElement('div'); o.id = 'crt';
+    o.innerHTML = '<div class="ct"></div><div class="cb"></div><div class="cl"></div><div class="cd"></div>';
+    document.body.appendChild(o);
+    var t = o.querySelector('.ct'), bt = o.querySelector('.cb'), ln = o.querySelector('.cl'), dot = o.querySelector('.cd');
+    var ease = 'cubic-bezier(0.55, 0.05, 0.85, 0.4)', out = 'cubic-bezier(0.16, 1, 0.3, 1)', hold = { fill: 'both' };
+    t.style.transform = 'translateY(-100%)'; bt.style.transform = 'translateY(100%)';
+    var d1 = 170 * k, d2 = 150 * k, d3 = 70 * k, d4 = 330 * k;
+    var a1 = t.animate([{ transform: 'translateY(-100%)' }, { transform: 'translateY(0)' }], { duration: d1, easing: ease, fill: 'forwards' });
+    bt.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: d1, easing: ease, fill: 'forwards' });
+    a1.onfinish = function () {
+      ln.style.opacity = 1;
+      ln.animate([{ transform: 'scaleX(1)', opacity: 1 }, { transform: 'scaleX(0.015)', opacity: 1 }], { duration: d2, easing: 'cubic-bezier(0.7, 0, 0.9, 0.5)', fill: 'forwards' });
+      setTimeout(function () {
+        dot.style.opacity = 1; ln.style.opacity = 0;
+        dot.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0.2)', opacity: 0 }], { duration: d3 + 60, fill: 'forwards' });
+        setTimeout(function () {
+          t.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }], { duration: d4, easing: out, fill: 'forwards' });
+          var ab = bt.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(100%)' }], { duration: d4, easing: out, fill: 'forwards' });
+          ln.style.opacity = 1; ln.animate([{ transform: 'scaleX(1) scaleY(1)', opacity: 1 }, { transform: 'scaleX(1) scaleY(3)', opacity: 0 }], { duration: d4 * 0.6, fill: 'forwards' });
+          ab.onfinish = function () { o.remove(); };
+        }, d3 + 40);
+      }, d2);
+    };
   }
-  window.screenGlitch = screenGlitch;
-  setTimeout(function () { screenGlitch(600); }, 380);          // вход в арену
+  window.screenGlitch = crtOff;
 
   var app = document.getElementById('app') || document.body;
   new MutationObserver(function (ms) {
@@ -71,8 +74,8 @@
       if (m.type === 'attributes') {
         var t = m.target;
         if (t.classList && t.classList.contains('screen') && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) runIn(t);
-        if (t.id === 's-vs' && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) screenGlitch(720);
-        if (t.id === 's-battle' && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) screenGlitch(420);
+        if (t.id === 's-vs' && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) crtOff(720);
+        if (t.id === 's-battle' && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) crtOff(480);
         if (t.classList && t.classList.contains('overlay') && !t.classList.contains('hidden') && /hidden/.test(m.oldValue || '')) runIn(t);
       } else {
         m.addedNodes.forEach(function (n) {
