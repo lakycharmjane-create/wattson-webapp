@@ -6,8 +6,8 @@ body[data-world="1"] {
   --paper: #C0C0C0; --paper-1: #DFDFDF; --paper-2: #C0C0C0; --white: #FFFFFF;
   --ink-0: #000000; --ink-1: #000080; --ink-2: #008080; --ink-3: #404040;
   --mute: #808080; --line: #DFDFDF;
-  --sage: #FFD800; --sage-soft: #FFFF99; --lime: #FFD800; --lime-soft: #FFFF99;
-  --ok: #008000; --bad: #E00000; --warn: #FFD800;
+  --sage: #F5C518; --sage-soft: #FFFF99; --lime: #F5C518; --lime-soft: #FFFF99;
+  --ok: #008000; --bad: #E00000; --warn: #F5C518;
   --pink: #E00000; --cobalt: #0000FF;           /* для красно-синего разноса глитча */
   --bw: 0px;
   --bevel-up: inset -1px -1px #0a0a0a, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
@@ -42,13 +42,13 @@ html:has(body[data-world="1"]) { background: #008080; }
 [data-world="1"] :is(.btn, .opt-btn, .pad button, .stake, .preset, .chip2, .it, .tile, .emotes button):active:not(:disabled) {
   transform: translate(1px, 1px); box-shadow: var(--bevel-dn);
 }
-[data-world="1"] :is(.stake.on, .preset.on, .chip2.on, .it.on) { background-color: #FFD800; color: #000; box-shadow: var(--bevel-dn); }
-[data-world="1"] .btn.gold, [data-world="1"] .opt-btn.main, [data-world="1"] .pad .ok { background-color: #FFD800; color: #000; box-shadow: 0 0 0 1px #000, var(--bevel-up); }
+[data-world="1"] :is(.stake.on, .preset.on, .chip2.on, .it.on) { background-color: #F5C518; color: #000; box-shadow: var(--bevel-dn); }
+[data-world="1"] .btn.gold, [data-world="1"] .opt-btn.main, [data-world="1"] .pad .ok { background-color: #F5C518; color: #000; box-shadow: 0 0 0 1px #000, var(--bevel-up); }
 [data-world="1"] .btn.green { background-color: #00A000; color: #FFF; }
 [data-world="1"] .btn.red { background-color: #E00000; color: #FFF; }
 [data-world="1"] .btn.ghost { background: transparent; box-shadow: none; color: #FFF; text-decoration: underline; }
 [data-world="1"] .btn:disabled { color: #808080; text-shadow: 1px 1px 0 #fff; }
-[data-world="1"] .pill.hot { background-color: #FFD800; }
+[data-world="1"] .pill.hot { background-color: #F5C518; }
 [data-world="1"] .badge { background-color: #E00000; color: #FFF; box-shadow: 0 0 0 1px #000; }
 [data-world="1"] .pad .fn { background-color: #DFDFDF; }
 
@@ -58,7 +58,7 @@ html:has(body[data-world="1"]) { background: #008080; }
 [data-world="1"] .answer { font-size: 26px; }
 [data-world="1"] .answer.bad { background-color: #E00000; color: #FFF; }
 [data-world="1"] .av { border: 0; border-radius: 0; box-shadow: var(--bevel-dn); background-color: #FFFFFF; }
-[data-world="1"] .av.cat { background-color: #FFD800; }
+[data-world="1"] .av.cat { background-color: #F5C518; }
 /* полоса прогресса как у Windows: синие блоки */
 [data-world="1"] .seg > i, [data-world="1"] .tbar i { background: repeating-linear-gradient(90deg, #000080 0 8px, transparent 8px 10px); }
 [data-world="1"] .seg, [data-world="1"] .tbar { padding: 2px; }
@@ -69,7 +69,7 @@ html:has(body[data-world="1"]) { background: #008080; }
 }
 [data-world="1"] .stepHead b, [data-world="1"] .sheet h2 { font-family: var(--f-text); font-weight: 700; font-size: 13px; text-transform: none; letter-spacing: 0; }
 [data-world="1"] .stepHead small { display: none; }
-[data-world="1"] .stepHead .num { background: #FFD800; color: #000; width: 18px; height: 18px; font-size: 13px; box-shadow: 0 0 0 1px #000; }
+[data-world="1"] .stepHead .num { background: #F5C518; color: #000; width: 18px; height: 18px; font-size: 13px; box-shadow: 0 0 0 1px #000; }
 [data-world="1"] .chead .ct { text-transform: none; letter-spacing: 0; font-weight: 700; font-size: 13px; }
 [data-world="1"] .wnd-h::after, [data-world="1"] .stepHead::after {
   content: "×"; margin-left: auto; flex: none; width: 18px; height: 16px; display: flex; align-items: center; justify-content: center;
@@ -91,7 +91,7 @@ html:has(body[data-world="1"]) { background: #008080; }
 [data-world="1"] .tiles .tile:active b, [data-world="1"] .tiles .tile:focus b { background: #000080; outline: 1px dotted #FFF; }
 [data-world="1"] .tiles .tile .ic { filter: drop-shadow(2px 2px 0 #000); width: 2.4em; height: 2.4em; }
 [data-world="1"] .tiles .tile:nth-child(1) .ic { color: #FF55FF; }   /* сундуки */
-[data-world="1"] .tiles .tile:nth-child(2) .ic { color: #FFD800; }   /* магазин */
+[data-world="1"] .tiles .tile:nth-child(2) .ic { color: #F5C518; }   /* магазин */
 [data-world="1"] .tiles .tile:nth-child(3) .ic { color: #FFFF55; }   /* рейтинг */
 [data-world="1"] .tiles .tile:nth-child(4) .ic { color: #55FFFF; }   /* правила */
 [data-world="1"] .bagT { color: #FFFFFF; }
@@ -105,7 +105,7 @@ html:has(body[data-world="1"]) { background: #008080; }
 [data-world="1"] .vsSide.you { background: #0000AA; color: #FFF; }
 [data-world="1"] .vsSide.opp { background: #AA0000; color: #FFF; }
 [data-world="1"] .vsSide .l { color: #FFFF55; }
-[data-world="1"] .vsText { color: #FFD800; text-shadow: 4px 4px 0 #000; }
+[data-world="1"] .vsText { color: #F5C518; text-shadow: 4px 4px 0 #000; }
 [data-world="1"] .vsCount { color: #FFFFFF; text-shadow: 3px 3px 0 #000; }
 
 /* ---- бой ---- */
@@ -120,20 +120,20 @@ html:has(body[data-world="1"]) { background: #008080; }
 
 /* ---- итог: победа как аркадный «WINNER», награды как окна и цветные ярлыки ---- */
 [data-world="1"] .result .banner { text-shadow: 4px 4px 0 #000; color: #FFF; }
-[data-world="1"] .result .banner.win { color: #FFD800; }
+[data-world="1"] .result .banner.win { color: #F5C518; }
 [data-world="1"] .result .banner.loss { color: #FF5555; }
 [data-world="1"] .scorePanel { background-color: #C0C0C0; color: #000; box-shadow: var(--bevel-up); }
 [data-world="1"] .scorePanel.win { background-color: #000080 !important; background-image: none !important; color: #FFF; }
-[data-world="1"] .scorePanel.win .sp b { color: #FFD800; text-shadow: 3px 3px 0 #000; }
+[data-world="1"] .scorePanel.win .sp b { color: #F5C518; text-shadow: 3px 3px 0 #000; }
 [data-world="1"] .chestDrop { background-color: #800080 !important; background-image: none !important; color: #FFF; box-shadow: var(--bevel-up); }
 [data-world="1"] .chestDrop b { color: #FFF; }
 [data-world="1"] .loot span { background-image: none !important; box-shadow: var(--bevel-up); color: #000; }
-[data-world="1"] .loot span:nth-child(3n+1) { background-color: #FFD800 !important; transform: rotate(-3deg); }
+[data-world="1"] .loot span:nth-child(3n+1) { background-color: #F5C518 !important; transform: rotate(-3deg); }
 [data-world="1"] .loot span:nth-child(3n+2) { background-color: #55FFFF !important; transform: rotate(2deg); }
 [data-world="1"] .loot span:nth-child(3n) { background-color: #55FF55 !important; transform: rotate(-1.5deg); }
 [data-world="1"] .toast { background: #FFFFE1; color: #000; border: 0; box-shadow: 0 0 0 1px #000, 3px 3px 0 #000; }
 [data-world="1"] .modal { background: rgba(0, 128, 128, .8); }
-[data-world="1"] .topRow.me, [data-world="1"] .chestCell.gold { background-color: #FFD800 !important; }
+[data-world="1"] .topRow.me, [data-world="1"] .chestCell.gold { background-color: #F5C518 !important; }
 
 /* ---- панель задач ---- */
 .taskbar { display: none; }
@@ -145,7 +145,7 @@ html:has(body[data-world="1"]) { background: #008080; }
 .tb-start { box-shadow: var(--bevel-up); }
 .tb-start:active, .tb-start.open { box-shadow: var(--bevel-dn); }
 .tb-logo { width: 16px; height: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; }
-.tb-logo i { display: block; } .tb-logo i:nth-child(1) { background: #FF0000; } .tb-logo i:nth-child(2) { background: #00A800; } .tb-logo i:nth-child(3) { background: #0000FF; } .tb-logo i:nth-child(4) { background: #FFD800; }
+.tb-logo i { display: block; } .tb-logo i:nth-child(1) { background: #FF0000; } .tb-logo i:nth-child(2) { background: #00A800; } .tb-logo i:nth-child(3) { background: #0000FF; } .tb-logo i:nth-child(4) { background: #F5C518; }
 .tb-task { flex: 1; min-width: 0; justify-content: flex-start; box-shadow: var(--bevel-dn); background-image: repeating-conic-gradient(#C0C0C0 0 25%, #FFF 0 50%); background-size: 2px 2px; overflow: hidden; white-space: nowrap; }
 .tb-tray { box-shadow: var(--bevel-dn); font-weight: 500; font-family: var(--f-mono); }
 .startMenu { position: absolute; left: 2px; bottom: 34px; z-index: 13; width: 200px; background: #C0C0C0; box-shadow: var(--bevel-up); padding: 2px 2px 2px 26px; display: none; color: #000; }
@@ -159,3 +159,56 @@ html:has(body[data-world="1"]) { background: #008080; }
 [data-world="1"] .vs { padding-bottom: 0; }
 [data-world="1"] .wnd .h-pixel { color: #000080; text-shadow: 2px 2px 0 #FFFFFF; }
 [data-world="1"] .scorePanel.win > span { color: #FFF; }
+
+/* ===== правка 25.12 (2): контраст, строка состояния, пиксельные иконки, баланс жёлтого ===== */
+/* тексты: внутри окон — тёмные, прямо на рабочем столе — белые с жёсткой пиксельной тенью */
+[data-world="1"] .card .hint, [data-world="1"] .wnd .hint { color: #222222; text-shadow: none; }
+[data-world="1"] .lcol > .hint, [data-world="1"] .lobbyMain > .hint, [data-world="1"] .screen > .hint,
+[data-world="1"] .screen.center .muted, [data-world="1"] .waiting, [data-world="1"] .qbarWrap small { color: #FFFFFF; text-shadow: 1px 1px 0 #000000; }
+[data-world="1"] .wnd .muted, [data-world="1"] .card .muted { color: #222222; text-shadow: none; }
+
+/* «Подходит задач в банке» — вдавленная строка состояния внизу окна */
+[data-world="1"] .modeCard .modeSum { order: 9; margin: 12px 2px 2px !important; padding: 4px 8px; background: #C0C0C0; color: #222222; font-size: 12px; font-weight: 500; line-height: 1.4; box-shadow: var(--bevel-dn); }
+[data-world="1"] .modeCard .modeSum .muted { display: block; color: #222222; font-weight: 700; }
+[data-world="1"] .modeCard .modeBody { border-top: 1px solid #808080; box-shadow: 0 1px 0 #FFFFFF; }
+
+/* «Мои предметы» — компактное системное окно */
+[data-world="1"] .bagBox { gap: 0; align-items: stretch; background: #C0C0C0; box-shadow: var(--bevel-up); align-self: center; min-width: 74%; }
+[data-world="1"] .bagBox .bagT { background: linear-gradient(90deg, #000080, #1084D0); color: #FFFFFF; padding: 3px 6px; font: 700 12px var(--f-text); letter-spacing: 0; text-transform: none; text-align: left; }
+[data-world="1"] .bagBox .bag { padding: 8px 6px; }
+
+/* выбранные фильтры — классический синий пункт Win95, вдавленный */
+[data-world="1"] :is(.chip2.on, .stake.on, .it.on) { background-color: #000080; color: #FFFFFF; box-shadow: var(--bevel-dn); }
+[data-world="1"] .chip2.on:active, [data-world="1"] .stake.on:active { transform: none; }
+/* жёлтый (#F5C518) — только главная кнопка и активная карточка режима */
+[data-world="1"] .pill.hot { background-color: #C0C0C0; }
+[data-world="1"] .pill.hot .ic { color: #E02000; }
+[data-world="1"] .stepHead .num { background: #FFFFFF; }
+[data-world="1"] .av.cat { background-color: #FFFFFF; }
+[data-world="1"] .topRow.me, [data-world="1"] .chestCell.gold { background-color: #000080 !important; color: #FFF; }
+[data-world="1"] .rpanel.you { background-color: #FFFFE1; }
+
+/* иконки: строго целые пиксели (1x = 16, 2x = 32, 3x = 48, 4x = 64), цветная заливка + чёрный контур в 1 px */
+[data-world="1"] .ic { width: 16px; height: 16px; vertical-align: -3px; image-rendering: pixelated; shape-rendering: crispEdges; }
+[data-world="1"] .ic.l { width: 32px; height: 32px; vertical-align: middle; }
+[data-world="1"] .ic.xl { width: 48px; height: 48px; }
+[data-world="1"] .ic.xxl { width: 64px; height: 64px; }
+[data-world="1"] .tiles .tile .ic { width: 32px; height: 32px; }
+[data-world="1"] :is(.preset .ic, .bag .ic, .tiles .ic) {
+  filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000);
+}
+[data-world="1"] .preset:nth-child(1) .ic { color: #55FFFF; }  /* блиц */
+[data-world="1"] .preset:nth-child(2) .ic { color: #FFFFFF; }  /* классика */
+[data-world="1"] .preset:nth-child(3) .ic { color: #FFAA00; }  /* марафон */
+[data-world="1"] .preset:nth-child(4) .ic { color: #00C000; }  /* базовый */
+[data-world="1"] .preset:nth-child(5) .ic { color: #FF4422; }  /* повышенный */
+[data-world="1"] .preset .ico { margin-bottom: 4px; }
+[data-world="1"] .bag span:nth-child(1) .ic { color: #DFDFDF; }  /* шашка */
+[data-world="1"] .bag span:nth-child(2) .ic { color: #55FFFF; }  /* часики */
+[data-world="1"] .bag span:nth-child(3) .ic { color: #5555FF; }  /* щит */
+[data-world="1"] .bag span:nth-child(4) .ic { color: #FFFF55; }  /* подсказка */
+[data-world="1"] .bag span:nth-child(5) .ic { color: #FFFFFF; }  /* подглядеть */
+[data-world="1"] .bag span:nth-child(6) .ic { color: #FF5555; }  /* маркер */
+[data-world="1"] .opt-btn:nth-of-type(1) .ic.l { color: #000; filter: none; }
+[data-world="1"] .opt-btn:not(.main) .ic.l { color: #404040; }
+[data-world="1"] .opt-btn .ic { filter: none; }
