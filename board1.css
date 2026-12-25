@@ -1,7 +1,7 @@
 /* Доска — Мир 1 «Арена» (Windows 98): панели как окна, набор инструментов как в Paint, палитра квадратами, вдавленные поля.
    Подключается после ui.css / worlds.css / world1.css; цвета и скосы берём оттуда (--bevel-up / --bevel-dn). */
 body[data-world="1"] {
-  --bg: #C0C0C0; --panel: #C0C0C0; --text: #000000; --muted: #404040; --line: #808080; --blue: #000080; --blue-bg: #C0C0C0;
+  --bg: #C0C0C0; --panel: #C0C0C0; --text: #000000; --muted: #404040; --line: #808080; --blue: #00007A; --blue-bg: #C0C0C0;
   --shadow: none; color-scheme: light; color: #000;
   font-family: var(--f-text);
 }
@@ -16,11 +16,11 @@ body[data-world="1"] :is(#tasks, #aip, #ans, #cp) { padding: 0; gap: 0; }
 body[data-world="1"] :is(#tasks, #aip) > *:not(.th) { margin-left: 8px; margin-right: 8px; }
 body[data-world="1"] :is(#tasks, #aip) > *:last-child { margin-bottom: 8px; }
 body[data-world="1"] :is(#tasks, #aip) > * + * { margin-top: 6px; }
-body[data-world="1"] .th { background: linear-gradient(90deg, #000080, #1084D0); color: #FFFFFF; padding: 3px 4px 3px 6px; min-height: 24px; gap: 6px; }
+body[data-world="1"] .th { background: linear-gradient(90deg, #00007A, #387EF7); color: #FFFFFF; padding: 3px 4px 3px 6px; min-height: 24px; gap: 6px; }
 body[data-world="1"] .th b { font: 700 13px var(--f-text); text-transform: none; }
 body[data-world="1"] #tcount { color: #DFDFDF; }
 body[data-world="1"] .th .btn { height: 18px; width: 20px; padding: 0; min-width: 0; font-size: 12px; }
-body[data-world="1"] #aiBond { background: #FFFFE1; color: #000; border-radius: 0; box-shadow: 0 0 0 1px #000; }
+body[data-world="1"] #aiBond { background: #FFFF93; color: #000; border-radius: 0; box-shadow: 0 0 0 1px #000; }
 
 /* кнопки */
 body[data-world="1"] .btn { height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; background: #C0C0C0; color: #000; border: 0; border-radius: 0; box-shadow: var(--bevel-up); font: 600 13px var(--f-text); text-transform: none; }
@@ -46,7 +46,7 @@ body[data-world="1"] .tb kbd { color: #404040; font: 700 9px/1 var(--f-mono); }
 body[data-world="1"] .tb .ic { width: 32px; height: 32px; }
 body[data-world="1"] .sep { height: 2px; background: none; box-shadow: inset 0 1px 0 #808080, inset 0 -1px 0 #FFFFFF; }
 body[data-world="1"] .sw { width: 18px; height: 18px; border: 0; border-radius: 0; margin: 4px auto; box-shadow: var(--bevel-dn); }
-body[data-world="1"] .sw.on { outline: 2px solid #000080; outline-offset: 1px; box-shadow: var(--bevel-dn); }
+body[data-world="1"] .sw.on { outline: 2px solid #00007A; outline-offset: 1px; box-shadow: var(--bevel-dn); }
 body[data-world="1"] .sw.rainbow { background: conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
 body[data-world="1"] .wd i { border-radius: 0; width: 100%; background: #C0C0C0; box-shadow: var(--bevel-up); height: 24px; }
 body[data-world="1"] .wd i.on { box-shadow: var(--bevel-dn); }
@@ -74,14 +74,14 @@ body[data-world="1"] #ansCode { color: #000; font-weight: 700; }
 /* список задач */
 body[data-world="1"] #tbar { border-radius: 0; height: 14px; background: #FFFFFF; box-shadow: var(--bevel-dn); padding: 2px; }
 body[data-world="1"] #tsum { color: #000; font: 600 12px var(--f-text); gap: 10px; }
-body[data-world="1"] #tsum .coin { color: #000080; }
+body[data-world="1"] #tsum .coin { color: #00007A; }
 body[data-world="1"] :is(#chips i, #schips i, #tweak i) { border-radius: 0; background: #C0C0C0; color: #000; box-shadow: var(--bevel-up); font: 600 12px var(--f-text); padding: 4px 9px; }
-body[data-world="1"] :is(#chips i.on, #schips i.on) { background: #000080; color: #FFFFFF; box-shadow: var(--bevel-dn); }
-body[data-world="1"] #tweak i { background: #FFFFE1; }
+body[data-world="1"] :is(#chips i.on, #schips i.on) { background: #00007A; color: #FFFFFF; box-shadow: var(--bevel-dn); }
+body[data-world="1"] #tweak i { background: #FFFF93; }
 body[data-world="1"] #tlist, body[data-world="1"] #tmap { background: #FFFFFF; box-shadow: var(--bevel-dn); padding: 2px; }
 body[data-world="1"] .ti { border-radius: 0; border-bottom: 1px solid #DFDFDF; color: #000; }
-body[data-world="1"] .ti:hover { background: #000080; color: #FFF; } body[data-world="1"] .ti:hover b, body[data-world="1"] .ti:hover small { color: #FFFF99; }
-body[data-world="1"] .ti b { color: #000080; } body[data-world="1"] .ti small { color: #404040; }
+body[data-world="1"] .ti:hover { background: #00007A; color: #FFF; } body[data-world="1"] .ti:hover b, body[data-world="1"] .ti:hover small { color: #FFFF99; }
+body[data-world="1"] .ti b { color: #00007A; } body[data-world="1"] .ti small { color: #404040; }
 body[data-world="1"] .ti.done { background: #CFF5CF; } body[data-world="1"] .ti.bad { background: #FFD6D6; }
 body[data-world="1"] .dcell { border-radius: 0; border-color: #000; text-shadow: none; color: #000; }
 body[data-world="1"] #tmap .tlegend { color: #000; }
@@ -90,28 +90,28 @@ body[data-world="1"] #tmap .tlegend { color: #000; }
 body[data-world="1"] #ailog { background: #FFFFFF; box-shadow: var(--bevel-dn); padding: 6px; }
 body[data-world="1"] #ailog div { border-radius: 0; }
 body[data-world="1"] #ailog .me { background: #C0C0C0; box-shadow: var(--bevel-up); color: #000; }
-body[data-world="1"] #ailog .cat { background: #FFFFE1; color: #000; box-shadow: 0 0 0 1px #000; font-weight: 500; }
+body[data-world="1"] #ailog .cat { background: #FFFF93; color: #000; box-shadow: 0 0 0 1px #000; font-weight: 500; }
 body[data-world="1"] #ailog .sys { color: #404040; }
-body[data-world="1"] #aib { background: #FFFFE1; color: #000; border: 0; border-radius: 0; box-shadow: 0 0 0 1px #000, 3px 3px 0 #000; font-weight: 500; }
-body[data-world="1"] #aisetup .hurry { background: #FFFFE1; color: #000; border-radius: 0; box-shadow: 0 0 0 1px #000; }
+body[data-world="1"] #aib { background: #FFFF93; color: #000; border: 0; border-radius: 0; box-shadow: 0 0 0 1px #000, 3px 3px 0 #000; font-weight: 500; }
+body[data-world="1"] #aisetup .hurry { background: #FFFF93; color: #000; border-radius: 0; box-shadow: 0 0 0 1px #000; }
 body[data-world="1"] #aisetup .tabs i { border-radius: 0; background: #C0C0C0; color: #000; box-shadow: var(--bevel-up); }
-body[data-world="1"] #aisetup .tabs i.on { background: #000080; color: #FFF; box-shadow: var(--bevel-dn); }
+body[data-world="1"] #aisetup .tabs i.on { background: #00007A; color: #FFF; box-shadow: var(--bevel-dn); }
 body[data-world="1"] #stTutBox code { background: #FFFFFF; border-radius: 0; box-shadow: var(--bevel-dn); }
-body[data-world="1"] #stTutBox a { color: #0000FF; }
+body[data-world="1"] #stTutBox a { color: #0000F6; }
 
 /* подсказки, сообщения, справка */
-body[data-world="1"] #toast { background: #FFFFE1; color: #000; border-radius: 0; box-shadow: 0 0 0 1px #000, 3px 3px 0 #000; font: 500 13px var(--f-text); }
-body[data-world="1"] #msg { background: #008080; color: #FFF; text-shadow: 1px 1px 0 #000; font-family: var(--f-text); }
-body[data-world="1"] #help { background: rgba(0, 128, 128, .7); }
+body[data-world="1"] #toast { background: #FFFF93; color: #000; border-radius: 0; box-shadow: 0 0 0 1px #000, 3px 3px 0 #000; font: 500 13px var(--f-text); }
+body[data-world="1"] #msg { background: #387E80; color: #FFF; text-shadow: 1px 1px 0 #000; font-family: var(--f-text); }
+body[data-world="1"] #help { background: rgba(56, 126, 128, .7); }
 body[data-world="1"] #help .card { border-radius: 0; background: #C0C0C0; color: #000; box-shadow: var(--bevel-up); padding: 0 12px 12px; }
-body[data-world="1"] #help h3 { margin: 0 -12px 10px; background: linear-gradient(90deg, #000080, #1084D0); color: #FFF; padding: 4px 8px; font: 700 13px var(--f-text); }
+body[data-world="1"] #help h3 { margin: 0 -12px 10px; background: linear-gradient(90deg, #00007A, #387EF7); color: #FFF; padding: 4px 8px; font: 700 13px var(--f-text); }
 body[data-world="1"] #help td { border-bottom: 1px solid #808080; }
 body[data-world="1"] kbd.k { background: #C0C0C0; border: 0; border-radius: 0; box-shadow: var(--bevel-up); color: #000; }
 body[data-world="1"] #txt { border: 1px dotted #000; border-radius: 0; background: rgba(255, 255, 255, .95); }
 body[data-world="1"] #fview { background: #C0C0C0; }
 
 /* окно «К доске» поверх формул */
-body[data-world="1"] #fview .fh { background: linear-gradient(90deg, #000080, #1084D0); }
+body[data-world="1"] #fview .fh { background: linear-gradient(90deg, #00007A, #387EF7); }
 body[data-world="1"] .btn.ghost, body[data-world="1"] .btn.ghost.sq { box-shadow: var(--bevel-up); background: #C0C0C0; color: #000; text-decoration: none; }
 body[data-world="1"] .btn.ghost:active:not(:disabled) { box-shadow: var(--bevel-dn); }
 body[data-world="1"] #aiBond:empty { display: none; }
