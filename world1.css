@@ -293,7 +293,7 @@ body[data-world="1"] { --ok: #377E22; --bad: #EA3323; --pink: #EA3323; --cobalt:
 /* ===== §9 «Рабочий стол-коллаж»: обои Bliss + стикеры-вырезки ===== */
 /* обои 16:9 на всю вкладку: тянутся вместе с окном браузера, без разрезов по краям */
 body[data-world="1"]:not(:has(#s-battle.on)):not(:has(#s-vs.on)) {
-  background: #3a82d8 url("img/w1/bliss.jpg") center bottom / cover no-repeat fixed;
+  background: #3a82d8 url("img/w1/bliss.jpg?v=2") center bottom / cover no-repeat fixed;
   image-rendering: pixelated;
 }
 body[data-world="1"]:not(:has(#s-battle.on)):not(:has(#s-vs.on)) #app { background: transparent; }
