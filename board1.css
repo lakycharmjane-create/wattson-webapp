@@ -116,3 +116,11 @@ body[data-world="1"] .btn.ghost, body[data-world="1"] .btn.ghost.sq { box-shadow
 body[data-world="1"] .btn.ghost:active:not(:disabled) { box-shadow: var(--bevel-dn); }
 body[data-world="1"] #aiBond:empty { display: none; }
 body[data-world="1"] #aiq .btn { height: 28px; }
+
+/* переключатель стиля — маленькие вкладки Win98 */
+body[data-world="1"] #styleSw { border-radius: 0; background: transparent; box-shadow: none; overflow: visible; align-items: flex-end; padding-left: 2px; z-index: 7; }
+body[data-world="1"] #styleSw button { position: relative; margin-bottom: 2px; padding: 3px 8px 3px; background: #C0C0C0; color: #000; font: 400 11px/14px var(--f-text);
+  box-shadow: inset -1px 0 #0A0A0A, inset 1px 1px #FFFFFF, inset -2px 0 #808080, inset 2px 2px #DFDFDF;
+  clip-path: polygon(0 100%, 0 3px, 1px 3px, 1px 2px, 2px 2px, 2px 1px, 3px 1px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 1px, calc(100% - 2px) 1px, calc(100% - 2px) 2px, calc(100% - 1px) 2px, calc(100% - 1px) 3px, 100% 3px, 100% 100%); }
+body[data-world="1"] #styleSw button.on { z-index: 2; margin: 0 -2px 0; padding: 5px 10px 5px; background: #C0C0C0; color: #000; font-weight: 700; }
+body[data-world="1"] #styleSw button.on:first-child { margin-left: 0; }
