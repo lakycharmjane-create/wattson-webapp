@@ -94,4 +94,4 @@ body[data-world="3"] {
 [data-world="3"] .tabs button.on { background: #3C3750; color: var(--lilac); }
 [data-world="3"] .stepn { background: #3C3750; color: var(--olive-soft); border-radius: 8px; }
 [data-world="3"] .zone.over { background: var(--lilac-soft); }
-[data-world="3"] .task { text-decoration: underline; text-decoration-color: var(--lilac); text-decoration-thickness: 6px; text-underline-offset: -2px; }
+[data-world="3"] .task { text-decoration: underline; text-decoration-skip-ink: none; text-decoration-color: var(--lilac-soft); text-decoration-thickness: 8px; text-underline-offset: -3px; }   /* сплошной «маркер» под заголовком; без skip-ink он рассыпался в фиолетовые квадратики между буквами */
