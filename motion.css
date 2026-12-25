@@ -1,0 +1,63 @@
+/* Wattson — слой движения. Физика вместо таймингов: пружины (linear()) и тугие кривые.
+   Анимируем только transform / opacity / filter. Подключать ПОСЛЕ основных стилей страницы. */
+
+/* 1. Появление экрана: сдвиг 8px + прозрачность + лёгкий расфокус, каскад 40 мс */
+@keyframes reveal { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: blur(0); } }
+.screen:not(.hidden) > *, .screen.on > * { animation: reveal .42s var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.screen > :nth-child(1) { --i: 0; } .screen > :nth-child(2) { --i: 1; } .screen > :nth-child(3) { --i: 2; }
+.screen > :nth-child(4) { --i: 3; } .screen > :nth-child(5) { --i: 4; } .screen > :nth-child(6) { --i: 5; }
+.screen > :nth-child(n+7) { --i: 6; }
+.screen.on { animation: none; }
+/* карточки и плитки внутри списков — тот же приём */
+.stat, .row, .topRow, .chestCell, .statcard { animation: reveal .38s var(--ease) both; animation-delay: calc(var(--j, 0) * 40ms); }
+:is(.cards, .stats, .list, .grid, .chests) > :nth-child(2) { --j: 1; } :is(.cards, .stats, .list, .grid, .chests) > :nth-child(3) { --j: 2; }
+:is(.cards, .stats, .list, .grid, .chests) > :nth-child(4) { --j: 3; } :is(.cards, .stats, .list, .grid, .chests) > :nth-child(n+5) { --j: 4; }
+
+/* 2. Тактильное нажатие: вдавливается (0.97), возвращается пружиной */
+.btn, .tabs button, .preset, .stake, .opt, .chip2, .emotes button, .pad button {
+  transition: transform .34s var(--spring-fast), box-shadow .18s var(--ease-micro), background-color .18s var(--ease-micro), color .18s var(--ease-micro);
+}
+.mode-modern .btn:active:not(:disabled), .opt:active, .tabs button:active { transform: scale(.97); }
+.mode-pixel .btn:active:not(:disabled) { transform: translate(2px, 2px) scale(.98); transition-duration: .06s; }
+.pad button:active, .emotes button:active, .preset:active, .stake:active, .chip2:active { transform: scale(.96); transition-duration: .06s; }
+
+/* 3. Бегунок вкладок (shared layout): плашка перетекает между пунктами, двигается только transform */
+.tabs { position: relative; isolation: isolate; }
+.tabs button { position: relative; z-index: 1; }
+.tabs.has-ind button.on { background: transparent; }
+.tab-ind { position: absolute; left: 0; top: 0; z-index: 0; background: var(--ink-0); pointer-events: none; will-change: transform;
+  transition: transform .42s var(--spring-soft); }
+.tab-ind.no-anim { transition: none; }
+
+/* 4. Блик за курсором: тонкий радиальный ореол по рамке (только устройства с мышью) */
+@media (hover: hover) and (pointer: fine) {
+  .spot { position: relative; }
+  .spot::before { content: ""; position: absolute; inset: -2px; pointer-events: none; z-index: 2; opacity: 0; padding: 2px;
+    background: radial-gradient(160px circle at var(--mx, 50%) var(--my, 50%), var(--orange), transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); transition: opacity .25s var(--ease); }
+  .spot:hover::before { opacity: 1; }
+}
+
+/* 5. Модалки, тосты, дроп наград — пружиной вместо ступенчатого steps() */
+.sheet { animation: sheetSpring .5s var(--spring-soft) both !important; }
+@keyframes sheetSpring { from { transform: translateY(24px); opacity: 0; } }
+.toast { animation: toastSpring .45s var(--spring-fast) both !important; }
+@keyframes toastSpring { from { opacity: 0; transform: translate(-50%, -12px) scale(.96); filter: blur(3px); } }
+.chestDrop { animation: dropSpring .55s .15s var(--spring-soft) both !important; }
+@keyframes dropSpring { from { transform: translateY(-16px) scale(.97); opacity: 0; filter: blur(4px); } }
+.loot span { animation: lootSpring .4s var(--spring-fast) both !important; }
+@keyframes lootSpring { from { transform: translateY(10px) scale(.94); opacity: 0; } }
+.result .banner { animation: bannerSpring .6s var(--spring-soft) both !important; }
+@keyframes bannerSpring { from { transform: scale(1.18); opacity: 0; filter: blur(6px); } }
+.vsCount.tick { animation: tickSpring .45s var(--spring-fast) both !important; }
+@keyframes tickSpring { from { transform: scale(1.25); opacity: 0; } }
+.vsSide.you { animation: slideL .55s var(--spring-soft) both !important; } .vsSide.opp { animation: slideR .55s .06s var(--spring-soft) both !important; }
+@keyframes slideL { from { transform: translateX(-16%); opacity: 0; } } @keyframes slideR { from { transform: translateX(16%); opacity: 0; } }
+.step.fresh { animation: reveal .38s var(--ease) both !important; }
+/* заливка шкал — тугая кривая вместо steps */
+#progFill, .seg > i, .rbar i { transition-timing-function: var(--ease) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+}

@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Таблица лидеров</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="ui.css?v=2">
+  <link rel="stylesheet" href="ui.css?v=3">
+  <link rel="stylesheet" href="motion.css?v=1">
   <!-- Таблицу присылает бот в адресе: top.html?d=<base64url JSON>
        {"t": время, "n": всего учеников, "u": [[ник, монеты, задачи, серия], …], "me": [ник, монеты, задачи, серия, место1, место2, место3] | null, "i": номер моей строки в "u" или -1}
        В "u" — объединение лучших по каждой из трёх таблиц, страница сама сортирует. -->
@@ -46,7 +47,7 @@
       display: flex; align-items: flex-start; justify-content: center; padding-top: 6px; background: var(--paper-2);
       border: var(--bw) solid var(--ink-0); border-bottom: 0; font-family: var(--f-head); font-weight: 700; font-size: 34px; line-height: 1;
     }
-    .p1 .step { height: 96px; background: var(--lime); } .p2 .step { height: 70px; } .p3 .step { height: 52px; background: var(--paper-1); }
+    .p1 .step { height: 96px; background: var(--orange); } .p2 .step { height: 70px; } .p3 .step { height: 52px; background: var(--paper-1); }
     .pl.empty .av { color: var(--mute); border-color: var(--line); }
     .pl.empty .step { border-color: var(--line); background: transparent; color: var(--mute); }
     .pl.me .nm::after { content: " · ты"; font-weight: 500; color: var(--ink-3); }
@@ -69,7 +70,7 @@
     /* моё место — снизу */
     .mine { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 0 env(safe-area-inset-bottom); background: var(--ink-0); }
     .mine .card { max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: var(--paper); }
-    .mine .big { min-width: 48px; height: 44px; padding: 0 8px; display: flex; align-items: center; justify-content: center; background: var(--lime); color: var(--ink-0); font-family: var(--f-head); font-weight: 700; font-size: 26px; }
+    .mine .big { min-width: 48px; height: 44px; padding: 0 8px; display: flex; align-items: center; justify-content: center; background: var(--orange); color: var(--ink-0); font-family: var(--f-head); font-weight: 700; font-size: 26px; }
     .mine .txt { flex: 1; min-width: 0; }
     .mine .txt b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .mine .txt small { font-family: var(--f-mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--line); }
@@ -165,5 +166,6 @@
     });
     render(cur);
   </script>
+  <script src="motion.js?v=1"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* Wattson — общая дизайн-система приложения (см. «КЛОД РЕФЕРЕНСЫ.md»).
-   Палитра: серый шаблона карточки (#434343 / #F4F4F4 / #8A8A8A) + один акцент лайм. Без градиентов, свечений и эмодзи.
+   Палитра: серый шаблона карточки (#434343 / #F4F4F4 / #8A8A8A) + два акцента маскота: шалфей #91B28C (глаза) и рыжий #D89058 (шёрстка). Без градиентов, свечений и эмодзи.
    Два режима: .mode-pixel (игровые экраны: окна, жёсткие тени, пиксельные иконки) и .mode-modern (учёба: чистая сетка). */
 @import url("fonts.css");
 
@@ -7,10 +7,12 @@
   /* нейтральные */
   --ink-0: #111111; --ink-1: #2B2B2B; --ink-2: #434343; --ink-3: #5A5A5A;
   --mute: #8A8A8A; --line: #C2C2C2; --paper-2: #E9E9E9; --paper-1: #F0F0F0; --paper: #F4F4F4; --white: #FFFFFF;
-  /* акцент (один) */
-  --lime: #D4F23C; --lime-soft: #C9DC7A; --lime-ink: #111111;
+  /* акценты из маскота: шалфей (глаза) — выбор, прогресс, состояния; рыжий (шёрстка) — награды и главное действие */
+  --sage: #91B28C; --sage-soft: #B3CAAE; --sage-ink: #111111;
+  --orange: #D89058; --orange-soft: #EBC3A0; --orange-deep: #B8663A; --plum: #783048;
+  --lime: var(--sage); --lime-soft: var(--sage-soft); --lime-ink: var(--sage-ink); /* старые имена */
   /* смысловые (из шаблона карточки) */
-  --ok: #8DB78A; --bad: #E5484D; --warn: #F2994A; --link: #2C63AB;
+  --ok: #5E9C69; --bad: #E5484D; --warn: var(--orange); --link: #2C63AB;
   /* разделы ЕГЭ — плоские плитки */
   --t-mech: #F6D868; --t-mol: #B7CAEB; --t-el: #F5B8DA; --t-q: #BFF0DB;
   /* шрифты */
@@ -21,6 +23,10 @@
   /* геометрия */
   --bw: 2px; --sh: 4px 4px 0 var(--ink-0); --sh-s: 2px 2px 0 var(--ink-0);
   --r-tile: 8px; --r-tile-s: 4px;
+  /* движение: пружины (linear()) и тугие кривые, см. motion.css */
+  --spring-fast: linear(0.0, 0.0491, 0.163, 0.3041, 0.4481, 0.5809, 0.6952, 0.7886, 0.8615, 0.916, 0.955, 0.9816, 0.9986, 1.0085, 1.0135, 1.0151, 1.0147, 1.0131, 1.0111, 1.0089, 1.0068, 1.005, 1.0035, 1.0023, 1.0014, 1.0008, 1.0004, 1.0001, 0.9999, 0.9998, 0.9998, 0.9998, 0.9998, 0.9998, 0.9999, 0.9999, 0.9999, 0.9999, 1.0, 1.0, 1);
+  --spring-soft: linear(0.0, 0.0416, 0.1407, 0.2674, 0.4014, 0.5294, 0.6441, 0.7416, 0.8213, 0.8838, 0.931, 0.9652, 0.9889, 1.0042, 1.0133, 1.0178, 1.0192, 1.0186, 1.0168, 1.0144, 1.0118, 1.0094, 1.0071, 1.0052, 1.0036, 1.0024, 1.0014, 1.0007, 1.0003, 0.9999, 0.9998, 0.9997, 0.9996, 0.9996, 0.9997, 0.9997, 0.9998, 0.9998, 0.9999, 0.9999, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); --ease-micro: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -50,7 +56,7 @@ button { font-family: inherit; }
 }
 .btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink-0); }
 .btn:disabled { color: var(--mute); background: var(--paper-2); border-color: var(--ink-3); box-shadow: none; cursor: default; }
-.btn.gold { background: var(--lime); }
+.btn.gold { background: var(--orange); }
 .btn.green { background: var(--ok); }
 .btn.red { background: var(--bad); color: var(--white); }
 .btn.blue, .btn.teal, .btn.purple { background: var(--ink-0); color: var(--paper); }
