@@ -17,6 +17,7 @@
   --spring-soft: linear(0.0, 0.0683, 0.2316, 0.4361, 0.6413, 0.8208, 0.9607, 1.0569, 1.1124, 1.1342, 1.1313, 1.1127, 1.0862, 1.0579, 1.0321, 1.0112, 0.9961, 0.9868, 0.9824, 0.9818, 0.9837, 0.987, 0.9908, 0.9945, 0.9976, 0.9999, 1.0014, 1.0022, 1.0025, 1.0023, 1.0019, 1.0014, 1.0009, 1.0005, 1.0001, 0.9999, 1);
 }
 @view-transition { navigation: auto; }
+html[data-gate-done] body[data-world]::after { display: none; }
 
 /* ---- ворота: вход в мир (шторка цвета мира схлопывается к центру) ---- */
 body[data-world]::after {
@@ -24,7 +25,7 @@ body[data-world]::after {
   display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px;
   font-family: var(--f-mono); font-weight: 700; font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
   background: var(--gate-bg); color: var(--gate-ink);
-  clip-path: circle(0% at 50% 50%); animation: gateOut var(--gate-dur, .42s) .1s var(--gate-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  clip-path: circle(0% at 50% 50%); animation: gateOut var(--gate-dur, .3s) .05s var(--gate-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 @keyframes gateOut { from { clip-path: circle(150% at 50% 50%); } to { clip-path: circle(0% at 50% 50%); } }
 
@@ -38,20 +39,20 @@ body[data-world]::after {
    МИР 1 — АРЕНА (дуэли, магазин, Марафон): брутализм + пиксель, розовый как «жизнь/урон»
    ===================================================== */
 body[data-world="1"] {
-  --pink: #F14096; --pink-soft: #FAE6F1; --pink-deep: #D8ACC3; --cobalt: #2C4F83; --cobalt-soft: #ABB9C8;
-  --gate-bg: #060606; --gate-ink: #F4F4F4; --gate-dur: .36s; --gate-ease: steps(6, end);
-  --reveal: reveal-1; --rev-dur: .26s; --rev-ease: steps(4, end);
+  --pink: #E0629C; --pink-soft: #FAE6F1; --pink-deep: #C7889F; --cobalt: #2C4F83; --cobalt-soft: #ABB9C8;
+  --gate-bg: #060606; --gate-ink: #F4F4F4; --gate-dur: .26s; --gate-ease: steps(4, end);
+  --rev-dur: .24s;
 }
 /* «розовые» карточки в духе Pixo: плита-сетка, жёсткая тень; только у наград */
 .pxcard, [data-world="1"] .chestDrop, [data-world="1"] .scorePanel.win, [data-world="1"] .loot span {
-  background-color: #F14096 !important; color: #060606;
+  background-color: #E0629C !important; color: #060606;
   background-image: linear-gradient(rgba(255,255,255,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.22) 1px, transparent 1px);
   background-size: 12px 12px;
 }
 [data-world="1"] .pill.hot, [data-world="1"] .badge { background: var(--pink); color: #060606; }
 [data-world="1"] .pips i.l { background: var(--pink); }
 [data-world="1"] .vsText { color: var(--pink); }
-[data-world="1"] .h-pixel, [data-world="1"] .vsText { animation: glitch .3s steps(3) both; }
+[data-world="1"] .vsText { animation: glitch .3s steps(3) both; }
 [data-world="1"] .result .banner { animation: bannerSpring .45s var(--spring-soft) both, glitch .3s steps(3) both !important; }
 [data-world="1"] .wnd-h { background: var(--cobalt); }
 
@@ -60,9 +61,9 @@ body[data-world="1"] {
    ===================================================== */
 body[data-world="2"] {
   --paper: #C6C6C6; --paper-1: #DDDDDD; --paper-2: #E4E4E4; --white: #F1F1F1; --line: #B5B5B5;
-  --ink-0: #0B0B0B; --ink-2: #222222; --ink-3: #6E6E6E; --mute: #6E6E6E;
+  --ink-0: #0B0B0B; --ink-2: #222222; --ink-3: #454545; --mute: #4F4F4F;
   --bw: 0px; --sh: 0 10px 30px rgba(0,0,0,.14); --sh-s: 0 4px 14px rgba(0,0,0,.12);
-  --gate-bg: #222222; --gate-ink: #C6C6C6; --gate-dur: .5s;
+  --gate-bg: #222222; --gate-ink: #C6C6C6; --gate-dur: .3s;
   background-color: #C6C6C6; background-image: linear-gradient(115deg, #CDCDCD 0 55%, #C2C2C2 55% 100%); background-size: auto; background-attachment: fixed;
 }
 [data-world="2"] .hero h1 { text-transform: none; font-weight: 600; font-size: 46px; letter-spacing: -.01em; }
@@ -93,8 +94,8 @@ body[data-world="3"] {
   --ink-0: #111212; --ink-1: #2E2A3F; --ink-2: #3C3750; --ink-3: #5E5A6E; --mute: #8A8574;
   --lilac: #BBA8EA; --lilac-soft: #E4DAF7; --mint: #BCE4D5; --powder: #CDD9E5; --rose: #C0A1A3; --olive: #B0CC5D; --olive-soft: #DCEC94;
   --bw: 1.5px; --sh: 3px 3px 0 var(--ink-0); --sh-s: 3px 3px 0 var(--ink-0);
-  --gate-bg: #BBA8EA; --gate-ink: #3C3750; --gate-dur: .55s; --gate-ease: var(--spring-soft);
-  --reveal: reveal-3; --rev-dur: .55s; --rev-ease: var(--spring-soft);
+  --gate-bg: #BBA8EA; --gate-ink: #3C3750; --gate-dur: .32s;
+  --rev-dur: .3s;
   background-color: #FAF4E6; background-image: radial-gradient(#E6DCC0 1px, transparent 1px); background-size: 16px 16px;
 }
 [data-world="3"] .topbar { background: #FAF4E6; border-bottom: 1.5px solid var(--ink-0); }
