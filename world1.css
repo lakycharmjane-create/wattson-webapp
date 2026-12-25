@@ -289,3 +289,23 @@ body[data-world="1"] { --ok: #377E22; --bad: #EA3323; --pink: #EA3323; --cobalt:
 #crt .ct { top: 0; } #crt .cb { bottom: 0; }
 #crt .cl { position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: #fff; opacity: 0; box-shadow: 0 -1px 0 #75FBFE, 0 1px 0 #EA3323; }
 #crt .cd { position: absolute; left: calc(50% - 3px); top: calc(50% - 3px); width: 6px; height: 6px; background: #fff; opacity: 0; }
+
+/* ===== §9 «Рабочий стол-коллаж»: обои Bliss + стикеры-вырезки ===== */
+[data-world="1"] #app:not(:has(#s-battle.on)):not(:has(#s-vs.on)) {
+  background: #3a82d8 url("img/w1/bliss.jpg") center bottom / cover no-repeat;
+  image-rendering: pixelated;
+}
+.w1-stickers { position: absolute; inset: 0; pointer-events: none; z-index: 1; display: none; overflow: hidden; }
+#app:has(#s-lobby.on) .w1-stickers, #app:has(#s-queue.on) .w1-stickers, #app:has(#s-invite.on) .w1-stickers,
+#app:has(#s-conn.on) .w1-stickers, #app:has(#s-result.on) .w1-stickers { display: block; }
+.w1-stickers img {
+  position: absolute; width: var(--w, 64px); height: auto; image-rendering: pixelated;
+  filter: drop-shadow(2px 3px 0 rgba(0,0,0,.28)); transform: rotate(var(--r, 0deg));
+  animation: w1-slap .36s steps(4, end) both; animation-delay: var(--d, .3s);
+}
+@keyframes w1-slap { from { opacity: 0; transform: rotate(calc(var(--r, 0deg) + 14deg)) scale(1.5); } to { opacity: 1; transform: rotate(var(--r, 0deg)) scale(1); } }
+.w1-stickers img.hop { animation: w1-hop .4s steps(4, end); }
+@keyframes w1-hop { 40% { transform: rotate(var(--r, 0deg)) translateY(-8px); } }
+.screen { z-index: 2; }
+@media (max-width: 480px) { .w1-stickers img:nth-child(n+3) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .w1-stickers img { animation: none; } }
