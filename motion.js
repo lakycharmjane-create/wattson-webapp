@@ -26,6 +26,7 @@
   function tag(root) { root.querySelectorAll(SPOT).forEach(function (e) { e.classList.add('spot'); }); }
   var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
   function boot() {
+    if (document.body.hasAttribute('data-own-motion')) return;
     document.querySelectorAll('.tabs').forEach(initTabs);
     if (!fine) return;
     tag(document);

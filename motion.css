@@ -2,7 +2,7 @@
    Анимируем только transform / opacity / filter. Подключать ПОСЛЕ основных стилей страницы. */
 
 /* 1. Появление экрана: сдвиг 8px + прозрачность + лёгкий расфокус, каскад 40 мс */
-@keyframes reveal { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .screen:not(.hidden) > *, .screen.on > * { animation: reveal .42s var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
 .screen > :nth-child(1) { --i: 0; } .screen > :nth-child(2) { --i: 1; } .screen > :nth-child(3) { --i: 2; }
 .screen > :nth-child(4) { --i: 3; } .screen > :nth-child(5) { --i: 4; } .screen > :nth-child(6) { --i: 5; }
@@ -43,13 +43,13 @@
 .sheet { animation: sheetSpring .5s var(--spring-soft) both !important; }
 @keyframes sheetSpring { from { transform: translateY(24px); opacity: 0; } }
 .toast { animation: toastSpring .45s var(--spring-fast) both !important; }
-@keyframes toastSpring { from { opacity: 0; transform: translate(-50%, -12px) scale(.96); filter: blur(3px); } }
+@keyframes toastSpring { from { opacity: 0; transform: translate(-50%, -12px) scale(.96); } }
 .chestDrop { animation: dropSpring .55s .15s var(--spring-soft) both !important; }
-@keyframes dropSpring { from { transform: translateY(-16px) scale(.97); opacity: 0; filter: blur(4px); } }
+@keyframes dropSpring { from { transform: translateY(-16px) scale(.97); opacity: 0; } }
 .loot span { animation: lootSpring .4s var(--spring-fast) both !important; }
 @keyframes lootSpring { from { transform: translateY(10px) scale(.94); opacity: 0; } }
 .result .banner { animation: bannerSpring .6s var(--spring-soft) both !important; }
-@keyframes bannerSpring { from { transform: scale(1.18); opacity: 0; filter: blur(6px); } }
+@keyframes bannerSpring { from { transform: scale(1.18); opacity: 0; } }
 .vsCount.tick { animation: tickSpring .45s var(--spring-fast) both !important; }
 @keyframes tickSpring { from { transform: scale(1.25); opacity: 0; } }
 .vsSide.you { animation: slideL .55s var(--spring-soft) both !important; } .vsSide.opp { animation: slideR .55s .06s var(--spring-soft) both !important; }

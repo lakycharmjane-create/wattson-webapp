@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Таблица лидеров</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>document.documentElement.classList.add("js")</script>
   <link rel="stylesheet" href="ui.css?v=3">
-  <link rel="stylesheet" href="motion.css?v=1">
+  <link rel="stylesheet" href="motion.css?v=2">
   <!-- Таблицу присылает бот в адресе: top.html?d=<base64url JSON>
        {"t": время, "n": всего учеников, "u": [[ник, монеты, задачи, серия], …], "me": [ник, монеты, задачи, серия, место1, место2, место3] | null, "i": номер моей строки в "u" или -1}
        В "u" — объединение лучших по каждой из трёх таблиц, страница сама сортирует. -->
   <style>
-    /* Таблица лидеров — Modern-режим (см. DESIGN.md): серый шаблона + лайм, чистая сетка, один фирменный приём — ступени пьедестала */
+    /* Таблица лидеров — Modern-режим (см. DESIGN.md): серый шаблона + шалфей/рыжий маскота, чистая сетка, один фирменный приём — ступени пьедестала. Движение — библиотека motion (motion.min.js): пружины, только transform/opacity */
     html, body { margin: 0; min-height: 100%; }
     body {
       background-color: var(--paper); background-image: radial-gradient(#DADADA 1px, transparent 1px); background-size: 16px 16px;
@@ -25,43 +26,53 @@
     .hero p { margin-top: 8px; }
 
     /* вкладки */
-    .tabs { display: flex; margin-top: 14px; }
+    .tabs { display: flex; margin-top: 14px; position: relative; isolation: isolate; border: var(--bw) solid var(--ink-0); background: var(--paper); }
     .tabs button {
-      flex: 1; padding: 10px 6px; border: var(--bw) solid var(--ink-0); background: var(--paper); color: var(--ink-0); cursor: pointer;
-      font-family: var(--f-mono); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+      flex: 1; padding: 10px 6px; border: 0; background: transparent; color: var(--ink-0); cursor: pointer; position: relative; z-index: 1;
+      font-family: var(--f-mono); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; transition: color .18s var(--ease-micro);
     }
-    .tabs button + button { border-left: 0; }
-    .tabs button.on { background: var(--ink-0); color: var(--lime); }
+    .tabs button + button { border-left: 1px solid var(--ink-0); }
+    .tabs button span { display: inline-block; transition: transform .3s var(--spring-fast); }
+    .tabs button:active span { transform: scale(.96); transition-duration: .06s; }
+    .tabs button.on { color: var(--sage); }
+    .tabs .plate { position: absolute; left: 0; top: 0; z-index: 0; background: var(--ink-0); pointer-events: none; will-change: transform; }
 
     /* пьедестал: три ступени разной высоты */
     .podium { display: flex; align-items: flex-end; justify-content: center; gap: 8px; margin-top: 22px; }
-    .pl { flex: 1; max-width: 150px; text-align: center; animation: rise .35s steps(5) both; }
-    .pl.p1 { order: 2; animation-delay: .05s; } .pl.p2 { order: 1; animation-delay: .12s; } .pl.p3 { order: 3; animation-delay: .2s; }
+    .pl { flex: 1; max-width: 150px; text-align: center; }
+    .pl.p1 { order: 2; } .pl.p2 { order: 1; } .pl.p3 { order: 3; }
     .pl .tag { height: 18px; font-family: var(--f-mono); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
     .pl .tag span { background: var(--lime); border: 1px solid var(--ink-0); padding: 1px 6px; }
     .av { width: 44px; height: 44px; margin: 0 auto 6px; flex: none; display: flex; align-items: center; justify-content: center; background: var(--white); border: var(--bw) solid var(--ink-0); font-family: var(--f-head); font-weight: 700; font-size: 22px; }
     .pl.p1 .av { width: 56px; height: 56px; font-size: 28px; }
     .pl .nm { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pl .vl { margin: 2px 0 6px; font-family: var(--f-mono); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
-    .pl .step {
+    .pl .step { transform-origin: bottom;
       display: flex; align-items: flex-start; justify-content: center; padding-top: 6px; background: var(--paper-2);
       border: var(--bw) solid var(--ink-0); border-bottom: 0; font-family: var(--f-head); font-weight: 700; font-size: 34px; line-height: 1;
     }
     .p1 .step { height: 96px; background: var(--orange); } .p2 .step { height: 70px; } .p3 .step { height: 52px; background: var(--paper-1); }
     .pl.empty .av { color: var(--mute); border-color: var(--line); }
     .pl.empty .step { border-color: var(--line); background: transparent; color: var(--mute); }
+    .js .pl .step { transform: scaleY(0); } .js .pl .tag span, .js .pl .av, .js .pl .nm, .js .pl .vl { opacity: 0; }
     .pl.me .nm::after { content: " · ты"; font-weight: 500; color: var(--ink-3); }
 
     /* список */
     .list { background: var(--white); border: var(--bw) solid var(--ink-0); }
-    .row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; animation: fade .25s both; }
+    .row { position: relative; animation: none !important; }
     .row + .row { border-top: 1px solid var(--line); }
+    .row-in { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--white); }
+    @media (hover: hover) and (pointer: fine) {
+      .row-in { transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+      .row:hover { z-index: 2; }
+      .row:hover .row-in { transform: translate(2px, -2px); box-shadow: 2px 2px 0 #000; }
+    }
     .row .pos { width: 26px; text-align: center; font-family: var(--f-mono); font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
     .row .av { width: 36px; height: 36px; font-size: 17px; margin: 0; }
     .row .nm { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .row .vl { font-family: var(--f-mono); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .row .vl small { font-weight: 500; color: var(--ink-3); }
-    .row.me { background: var(--lime-soft); }
+    .row.me .row-in { background: var(--sage-soft); }
     .row.me .nm::after { content: " · ты"; font-weight: 500; }
 
     .empty-state { text-align: center; color: var(--ink-3); padding: 30px 10px; }
@@ -77,19 +88,23 @@
     .mine .vl { font-family: var(--f-mono); font-weight: 700; font-size: 15px; white-space: nowrap; }
 
     .hidden { display: none !important; }
-    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    .js .mine { transform: translateY(100%); } .js .list { opacity: 0; }
+    /* бегущие цифры */
+    .dg { display: inline-block; height: 1.25em; line-height: 1.25em; overflow: hidden; vertical-align: bottom; }
+    .dg .cl { display: block; will-change: transform; } .dg .cl i { display: block; font-style: normal; height: 1.25em; }
+    .tk { white-space: nowrap; font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="mode-modern">
+<body class="mode-modern" data-own-motion>
   <div class="wrap">
     <header class="hero">
       <h1>Таблица лидеров</h1>
       <p class="lbl" id="sub">&nbsp;</p>
       <nav class="tabs" id="tabs">
-        <button data-k="1">Монеты</button>
-        <button data-k="2">Задачи</button>
-        <button data-k="3">Серия</button>
+        <span class="plate" id="plate"></span>
+        <button data-k="1"><span>Монеты</span></button>
+        <button data-k="2"><span>Задачи</span></button>
+        <button data-k="3"><span>Серия</span></button>
       </nav>
     </header>
     <section class="podium" id="podium"></section>
@@ -97,6 +112,7 @@
   </div>
   <div class="mine hidden" id="mine"></div>
 
+  <script src="motion.min.js?v=1"></script>
   <script>
     const tg = window.Telegram ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#F4F4F4"); tg.setBackgroundColor("#F4F4F4"); } catch (e) {} }
@@ -125,47 +141,154 @@
       $("sub").textContent = `${data.n} ${plural(data.n, ["ученик", "ученика", "учеников"])} · обновлено ${t.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}`;
     }
 
-    function render(k) {
+    const M = window.Motion, mo = (M && M.animate) ? M : null;
+    const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const EASE = [0.22, 1, 0.36, 1];
+    const SPR_TAB = { type: "spring", stiffness: 520, damping: 34 };
+    const SPR_POP = { type: "spring", stiffness: 420, damping: 26 };
+    const SPR_ROW = { type: "spring", stiffness: 420, damping: 36, mass: 0.9 };
+    const go = (el, kf, opt) => { if (!mo || REDUCE || !el) return null; return mo.animate(el, kf, opt); };
+    const all = (a) => Array.prototype.slice.call(a);
+
+    /* --- бегущие цифры: колонка 0–9 сдвигается вверх, видна одна цифра --- */
+    function ticker(el, n, delay) {
+      const s = String(n);
+      if (el._tk === s) return;
+      el._tk = s;
+      let cols = el._cols;
+      if (!cols || cols.length !== s.length || !cols.every((c, i) => (c !== null) === /\d/.test(s[i]))) {
+        el.innerHTML = [...s].map((ch) => /\d/.test(ch)
+          ? `<span class="dg"><span class="cl">${"0123456789".replace(/\d/g, "<i>$&</i>")}</span></span>` : esc(ch)).join("");
+        el.classList.add("tk");
+        const nodes = all(el.children);
+        let k = 0; cols = [...s].map((ch) => /\d/.test(ch) ? nodes[k++].firstChild : null);
+        el._cols = cols; el._digits = cols.map(() => 0);
+      }
+      cols.forEach((c, i) => {
+        if (!c) return;
+        const d = +s[i], from = el._digits[i]; el._digits[i] = d;
+        const to = `translateY(${-d * 10}%)`;
+        c.style.transform = to;
+        if (from !== d) go(c, { transform: [`translateY(${-from * 10}%)`, to] }, { duration: 0.32 + i * 0.025, delay: delay || 0, ease: EASE });
+      });
+      el.setAttribute("aria-label", s);
+    }
+    function numUnit(el, text) {
+      if (!el._wrap) { el.innerHTML = '<span class="n"></span> <small></small>'; el._wrap = el.firstChild; }
+      el.lastChild.textContent = text; return el._wrap;
+    }
+    const setVal = (el, k, v, delay) => ticker(numUnit(el, UNIT[k][0]), v, delay);
+
+    /* --- вкладки: чёрная плашка перетекает пружиной --- */
+    const plate = $("plate");
+    function movePlate(anim) {
+      const on = document.querySelector("#tabs button.on"); if (!on) return;
+      plate.style.width = on.offsetWidth + "px"; plate.style.height = on.offsetHeight + "px";
+      const tr = `translateX(${on.offsetLeft}px)`;
+      plate.style.transform = tr;
+      if (anim) go(plate, { transform: tr }, SPR_TAB);
+    }
+
+    /* --- пьедестал: слоты создаются один раз --- */
+    const podEl = $("podium");
+    podEl.innerHTML = [1, 2, 3].map((p) => `<div class="pl p${p} empty"><div class="tag">${p === 1 ? "<span>Лидер</span>" : ""}</div>
+      <div class="av">?</div><div class="nm">&nbsp;</div><div class="vl"></div><div class="step">${p}</div></div>`).join("");
+    const slots = [1, 2, 3].map((p) => podEl.querySelector(".p" + p));
+    function fillSlot(sl, r, k, first) {
+      const was = sl._nick;
+      sl._nick = r ? r[0] : null;
+      sl.classList.toggle("empty", !r); sl.classList.toggle("me", !!r && isMe(r));
+      const av = sl.querySelector(".av"), nm = sl.querySelector(".nm"), vl = sl.querySelector(".vl");
+      if (was !== sl._nick) {
+        av.textContent = r ? ([...r[0].trim()][0] || "?").toUpperCase() : "?";
+        nm.innerHTML = r ? esc(r[0]) : "&nbsp;";
+        if (!first) go([av, nm], { opacity: [0, 1], transform: ["translateY(6px)", "translateY(0px)"] }, { duration: 0.26, ease: EASE });
+      }
+      if (r) setVal(vl, k, r[k], first ? 0.35 : 0); else { vl.innerHTML = ""; vl._wrap = null; vl._tk = null; }
+    }
+    function introPodium() {
+      // 3-е место, затем 2-е, затем 1-е (с лёгким перелётом)
+      [[2, 0, { duration: 0.3, ease: EASE }], [1, 0.09, { duration: 0.3, ease: EASE }], [0, 0.18, { type: "spring", stiffness: 420, damping: 20 }]].forEach(([i, d, o]) => {
+        const sl = slots[i], step = sl.querySelector(".step");
+        const pop = all(sl.querySelectorAll(".tag span, .av")), rest = all(sl.querySelectorAll(".nm, .vl"));
+        const show = () => { step.style.transform = "none"; pop.concat(rest).forEach((e) => (e.style.opacity = 1)); };
+        if (!mo || REDUCE) { show(); return; }
+        go(step, { transform: ["scaleY(0)", "scaleY(1)"] }, Object.assign({ delay: d }, o)).finished.then(() => (step.style.transform = "none"));
+        pop.forEach((e) => { e.style.opacity = 1; go(e, { opacity: [0, 1], transform: ["translateY(12px)", "translateY(0px)"] }, Object.assign({ delay: d + 0.14 }, SPR_POP)); });
+        rest.forEach((e) => { e.style.opacity = 1; go(e, { opacity: [0, 1] }, { duration: 0.2, delay: d + 0.18, ease: EASE }); });
+      });
+    }
+
+    /* --- список: строки живут между вкладками (FLIP), новые появляются, ушедшие гаснут --- */
+    const listEl = $("list"), rowMap = new Map();
+    const rowHTML = (r, pos) => `<div class="row-in"><div class="pos">${pos}</div>${avatar(r[0])}<div class="nm">${esc(r[0])}</div><div class="vl"></div></div>`;
+    function updateList(rows, k, first) {
+      const rest = rows.slice(3, 15), keep = new Set(rest.map((r) => r[0]));
+      listEl.classList.toggle("hidden", rows.length > 0 && !rest.length);
+      if (!rows.length) { listEl.innerHTML = `<div class="empty-state"><img src="cat.png" alt="">Пока пусто — стань первым</div>`; rowMap.clear(); return; }
+      const gone = [...rowMap.keys()].filter((n) => !keep.has(n));
+      const finish = () => {
+        gone.forEach((n) => { rowMap.get(n).remove(); rowMap.delete(n); });
+        const before = new Map(); rowMap.forEach((el, n) => before.set(n, el.getBoundingClientRect().top));
+        const fresh = [];
+        rest.forEach((r, i) => {
+          let el = rowMap.get(r[0]);
+          if (!el) { el = document.createElement("div"); el.className = "row"; el.innerHTML = rowHTML(r, i + 4); rowMap.set(r[0], el); fresh.push(el); }
+          el.classList.toggle("me", isMe(r));
+          el.querySelector(".pos").textContent = i + 4;
+          setVal(el.querySelector(".vl"), k, r[k], 0);
+          listEl.appendChild(el);   // порядок в DOM = новый порядок
+        });
+        rowMap.forEach((el, n) => {
+          if (!before.has(n)) return;
+          const dy = before.get(n) - el.getBoundingClientRect().top;
+          if (Math.abs(dy) > 1) go(el, { transform: [`translateY(${dy}px)`, "translateY(0px)"] }, SPR_ROW);
+        });
+        fresh.forEach((el, i) => go(el, { opacity: [0, 1], transform: ["translateY(6px)", "translateY(0px)"], filter: ["blur(3px)", "blur(0px)"] },
+          { duration: 0.28, delay: (first ? 0.45 : 0) + i * 0.04, ease: EASE }));
+      };
+      if (!first && gone.length && mo && !REDUCE) {
+        gone.forEach((n) => go(rowMap.get(n), { opacity: [1, 0], transform: ["translateY(0px)", "translateY(-4px)"] }, { duration: 0.12, ease: EASE }));
+        setTimeout(finish, 120);
+      } else finish();
+    }
+
+    /* --- моё место --- */
+    const mineEl = $("mine");
+    mineEl.innerHTML = me
+      ? `<div class="card"><div class="big"></div><div class="txt"><b>${esc(me[0])}</b><small>твоё место из ${data.n}</small></div><div class="vl"></div></div>`
+      : `<div class="card"><div class="txt"><b>Тебя пока нет в таблице</b><small>Придумай ник в боте — и вперёд</small></div></div>`;
+    function updateMine(k) {
+      if (!me) return;
+      ticker(mineEl.querySelector(".big"), me[3 + k], 0);
+      ticker(numUnit(mineEl.querySelector(".vl"), plural(me[k], UNIT[k][1])), me[k], 0);
+    }
+
+    function render(k, first) {
       document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", +b.dataset.k === k));
+      movePlate(!first);
       const rows = data.u.slice().sort((a, b) => b[k] - a[k] || a[0].toLowerCase().localeCompare(b[0].toLowerCase()));
-      // пьедестал
-      let pod = "";
-      for (let i = 0; i < 3; i++) {
-        const r = rows[i];
-        pod += r
-          ? `<div class="pl p${i + 1}${isMe(r) ? " me" : ""}"><div class="tag">${i === 0 ? "<span>Лидер</span>" : ""}</div>${avatar(r[0])}
-               <div class="nm">${esc(r[0])}</div><div class="vl">${val(k, r[k])}</div><div class="step">${i + 1}</div></div>`
-          : `<div class="pl p${i + 1} empty"><div class="tag"></div><div class="av">?</div>
-               <div class="nm">&nbsp;</div><div class="vl">&nbsp;</div><div class="step">${i + 1}</div></div>`;
+      slots.forEach((sl, i) => fillSlot(sl, rows[i], k, first));
+      updateList(rows, k, first);
+      updateMine(k);
+      mineEl.classList.remove("hidden");
+      if (first) {
+        introPodium();
+        if (mo && !REDUCE) go(listEl, { opacity: [0, 1] }, { duration: 0.2, delay: 0.4, ease: EASE }).finished.then(() => (listEl.style.opacity = 1)); else listEl.style.opacity = 1;
+        if (mo && !REDUCE) go(mineEl, { transform: ["translateY(100%)", "translateY(0%)"] }, { duration: 0.32, delay: 0.35, ease: EASE }).finished.then(() => (mineEl.style.transform = "none"));
+        else mineEl.style.transform = "none";
       }
-      $("podium").innerHTML = pod;
-      // список (с 4-го места)
-      const rest = rows.slice(3, 15);
-      $("list").innerHTML = !rows.length
-        ? `<div class="empty-state"><img src="cat.png" alt="">Пока пусто — стань первым</div>`
-        : rest.map((r, i) => `<div class="row${isMe(r) ? " me" : ""}" style="animation-delay:${i * 0.03}s">
-              <div class="pos">${i + 4}</div>${avatar(r[0])}<div class="nm">${esc(r[0])}</div><div class="vl">${val(k, r[k])}</div></div>`).join("");
-      $("list").classList.toggle("hidden", rows.length > 0 && !rest.length);
-      // моё место
-      if (me) {
-        const place = me[3 + k];
-        $("mine").innerHTML = `<div class="card"><div class="big">${place}</div>
-          <div class="txt"><b>${esc(me[0])}</b><small>твоё место из ${data.n}</small></div>
-          <div class="vl">${me[k]} ${plural(me[k], UNIT[k][1])}</div></div>`;
-      } else {
-        $("mine").innerHTML = `<div class="card"><div class="txt"><b>Тебя пока нет в таблице</b><small>Придумай ник в боте — и вперёд</small></div></div>`;
-      }
-      $("mine").classList.remove("hidden");
     }
 
     let cur = 1;
     $("tabs").addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b || +b.dataset.k === cur) return;
-      cur = +b.dataset.k; render(cur);
+      cur = +b.dataset.k; render(cur, false);
       if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
     });
-    render(cur);
+    const start = () => render(cur, true);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
+    window.addEventListener("resize", () => movePlate(false));
   </script>
-  <script src="motion.js?v=1"></script>
 </body>
 </html>
