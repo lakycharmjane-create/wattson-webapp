@@ -221,26 +221,22 @@ function drawStroke(o) {
 }
 
 // фон доски: светлый (чуть темнее белого, не слепит) / тёмно-серый, как был (запоминается); в дуэли — как раньше
-const BGC = { light: ["#F0F1F3", "#D0D4DB"], dark: ["#262a31", "#3a3f48"] };
-let bgMode = (() => { try { const s = localStorage.getItem("wb_bg"); if (s === "light" || s === "dark") return s; } catch (e) {} return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; })();
-const inkc = (c) => (bgMode === "dark" && !DM && (c === "#222222" || c === "#222" || c === "#000000" || c === "#000")) ? "#EDEDED" : c;   // чёрные чернила на тёмном фоне светлеют
-function setBg(m, save) {
-  bgMode = m; document.documentElement.setAttribute("data-bg", m);
-  [].forEach.call(document.querySelectorAll("#bgSw button"), (b) => { b.classList.toggle("on", b.dataset.bg === m); b.setAttribute("aria-selected", b.dataset.bg === m); });
-  if (save) { try { localStorage.setItem("wb_bg", m); } catch (e) {} }
-  invalidate();
-}
+// фон доски: всегда тёмно-серый (в дуэли — белый, как раньше)
+const BGC = { dark: ["#262a31", "#3a3f48"] };
+let bgMode = "dark";
+const inkc = (c) => (!DM && (c === "#222222" || c === "#222" || c === "#000000" || c === "#000")) ? "#EDEDED" : c;   // чёрные чернила на тёмном фоне светлеют
+document.documentElement.setAttribute("data-bg", "dark");
 function draw() {
   dirty = false;
   const dark = !DM && bgMode === "dark";
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = DM ? "#ffffff" : BGC[bgMode][0]; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = DM ? "#ffffff" : BGC.dark[0]; ctx.fillRect(0, 0, cv.width, cv.height);
   const k = cam.z * dpr;
   ctx.setTransform(k, 0, 0, k, -cam.x * k, -cam.y * k);
 
   // точечная сетка, как в Miro
   let step = 40; while (step * cam.z < 16) step *= 5;
-  ctx.fillStyle = DM ? "#d3d7de" : BGC[bgMode][1];
+  ctx.fillStyle = DM ? "#d3d7de" : BGC.dark[1];
   const x0 = Math.floor(cam.x / step) * step, y0 = Math.floor(cam.y / step) * step;
   const d = Math.max(1.4 / cam.z, 1);
   for (let x = x0; x < cam.x + VW / cam.z; x += step) for (let y = y0; y < cam.y + VH / cam.z; y += step) ctx.fillRect(x - d / 2, y - d / 2, d, d);
@@ -1215,10 +1211,3 @@ if (DM) {
 }
 
 connect();
-
-// ---- переключатель фона доски (слева сверху)
-(function () {
-  const sw = document.getElementById("bgSw"); if (!sw) return;
-  sw.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setBg(b.dataset.bg, true); });
-  setBg(bgMode, false);
-})();
