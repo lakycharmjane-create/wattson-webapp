@@ -277,3 +277,10 @@ body[data-world="1"] { --ok: #377E22; --bad: #EA3323; --pink: #EA3323; --cobalt:
 
 /* иконки режимов — готовые цветные, с контуром внутри картинки: без подкраски и фильтров */
 [data-world="1"] .preset .ic { filter: none !important; width: 32px; height: 32px; }
+
+/* цветные иконки лобби — контур уже внутри картинки */
+[data-world="1"] :is(.tiles .ic, .bag .ic, .pill .ic, .opt-btn .ic, .stake .ic, .it .ic, .loot .ic, .rl .ic) { filter: none !important; }
+[data-world="1"] .tiles .tile .ic { width: 32px; height: 32px; }
+[data-world="1"] .tiles .tile { color: #FFF; }
+#gfx { position: fixed; inset: 0; z-index: 998; pointer-events: none; overflow: hidden; }
+#gfx i { position: absolute; display: block; mix-blend-mode: screen; }

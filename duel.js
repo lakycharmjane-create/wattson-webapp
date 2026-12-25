@@ -21,7 +21,8 @@ const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ==
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ITEM_ORDER = ["smoke", "clock", "shield", "hint", "peek", "marker"];
 // пиксельные иконки из icons.svg (эмодзи в интерфейсе не используем)
-const ic = (n, c) => `<svg class="ic ${c || ""}" aria-hidden="true"><use href="icons.svg?v=4#i-${n}"/></svg>`;
+const IC_MAP = { coin: "p_coin", flame: "p_adv", swords: "p_classic", chest: "p_chest", trophy: "p_star", question: "p_rules", smoke: "p_smoke", clock: "p_blitz", shield: "p_shield", bulb: "p_bulb", eye: "p_eye", marker: "p_marker", chat: "p_friend", cat: "p_cat" };   // цветные пиксельные версии
+const ic = (n, c) => `<svg class="ic ${c || ""}" aria-hidden="true"><use href="icons.svg?v=6#i-${IC_MAP[n] || n}"/></svg>`;
 const ITEM_ICON = { smoke: "smoke", clock: "clock", shield: "shield", hint: "bulb", peek: "eye", marker: "marker" };
 const itemIc = (k, c) => ic(ITEM_ICON[k] || "gift", c);
 const DEF_CFG = { rounds: 3, level: 0, seconds: 240, section: "", items: true };

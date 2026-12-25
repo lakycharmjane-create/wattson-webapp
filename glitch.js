@@ -37,12 +37,42 @@
   }
   function runIn(root) { if (root.matches && root.matches(TARGETS)) run(root); (root.querySelectorAll ? root.querySelectorAll(TARGETS) : []).forEach(run); }
 
+
+  // полноэкранный глитч при переходе на дуэль: цветные полосы-разрывы, красно-голубой разнос и дёрганье экрана
+  var BARS = ['#EA3323', '#75FBFE', '#0000F6', '#FFFF55', '#75FB4E', '#FFFFFF'];
+  function screenGlitch(ms) {
+    var app = document.getElementById('app'); if (!app || document.getElementById('gfx')) return;
+    var fx = document.createElement('div'); fx.id = 'gfx'; document.body.appendChild(fx);
+    var t0 = performance.now(), prev = 0;
+    function frame(now) {
+      var k = now - t0;
+      if (k >= ms) { fx.remove(); app.style.transform = ''; app.style.filter = ''; return; }
+      if (now - prev > 55) {
+        prev = now; var html = '';
+        for (var i = 0; i < 7; i++) {
+          var top = Math.random() * 100, h = 2 + Math.random() * 14, c = BARS[Math.floor(Math.random() * BARS.length)];
+          html += '<i style="top:' + top.toFixed(1) + '%;height:' + h.toFixed(1) + '%;background:' + c + ';opacity:' + (0.35 + Math.random() * 0.55).toFixed(2) + ';left:' + (Math.random() < .5 ? 0 : (Math.random() * 30).toFixed(0)) + '%;right:' + (Math.random() < .5 ? 0 : (Math.random() * 30).toFixed(0)) + '%"></i>';
+        }
+        fx.innerHTML = html;
+        var fade = 1 - k / ms, dx = (Math.random() * 2 - 1) * 14 * fade;
+        app.style.transform = 'translateX(' + dx.toFixed(1) + 'px) skewX(' + ((Math.random() * 2 - 1) * 4 * fade).toFixed(1) + 'deg)';
+        app.style.filter = 'drop-shadow(' + (4 * fade).toFixed(1) + 'px 0 #EA3323) drop-shadow(' + (-4 * fade).toFixed(1) + 'px 0 #75FBFE)';
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  window.screenGlitch = screenGlitch;
+  setTimeout(function () { screenGlitch(600); }, 380);          // вход в арену
+
   var app = document.getElementById('app') || document.body;
   new MutationObserver(function (ms) {
     ms.forEach(function (m) {
       if (m.type === 'attributes') {
         var t = m.target;
         if (t.classList && t.classList.contains('screen') && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) runIn(t);
+        if (t.id === 's-vs' && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) screenGlitch(720);
+        if (t.id === 's-battle' && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) screenGlitch(420);
         if (t.classList && t.classList.contains('overlay') && !t.classList.contains('hidden') && /hidden/.test(m.oldValue || '')) runIn(t);
       } else {
         m.addedNodes.forEach(function (n) {
