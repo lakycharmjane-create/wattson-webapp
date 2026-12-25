@@ -5,7 +5,7 @@ body[data-world="1"] {
   --shadow: none; color-scheme: light; color: #000;
   font-family: var(--f-text);
 }
-html:has(body[data-world="1"]), body[data-world="1"] { background: #FFFFFF; }
+html:has(body[data-world="1"]), body[data-world="1"] { background: #F0F1F3; }
 body[data-world="1"]::before { content: ""; position: fixed; inset: 0; z-index: 4; pointer-events: none; box-shadow: inset 2px 2px 0 #808080, inset 3px 3px 0 #0A0A0A, inset -2px -2px 0 #FFFFFF, inset -3px -3px 0 #DFDFDF; }
 body.dm[data-world="1"]::after, body.dm[data-world="1"]::before { display: none; }
 body[data-world="1"] #cv { background: #FFFFFF; }
@@ -133,3 +133,13 @@ body[data-world="1"] .tb.on { background-color: #FFFFFF; background-image: repea
 body[data-world="1"] .sw.rainbow { background: #C0C0C0; box-shadow: var(--bevel-up); display: flex; align-items: center; justify-content: center; }
 body[data-world="1"] .sw.rainbow .ic { width: 16px; height: 16px; filter: none; }
 body[data-world="1"] .sw.rainbow.on, body[data-world="1"] .sw.rainbow:active { box-shadow: var(--bevel-dn); }
+
+/* ползунок толщины — как «трекбар» Windows 98: вдавленная дорожка и выпуклый бегунок */
+body[data-world="1"] .bw { grid-column: 1 / -1; padding: 4px 2px 6px; gap: 3px; }
+body[data-world="1"] .bw b { color: #000; font: 600 11px var(--f-mono); min-width: 22px; text-align: center; background: #FFFFFF; box-shadow: var(--bevel-dn); padding: 1px 3px; }
+body[data-world="1"] .bw input[type=range] { -webkit-appearance: none; appearance: none; background: none; width: 76px; height: 24px; accent-color: #000; }
+body[data-world="1"] .bw input[type=range]::-webkit-slider-runnable-track { height: 4px; background: #C0C0C0; box-shadow: inset 1px 1px #808080, inset -1px -1px #FFFFFF, inset 2px 2px #0A0A0A; }
+body[data-world="1"] .bw input[type=range]::-moz-range-track { height: 4px; background: #C0C0C0; box-shadow: inset 1px 1px #808080, inset -1px -1px #FFFFFF, inset 2px 2px #0A0A0A; }
+body[data-world="1"] .bw input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 11px; height: 21px; margin-top: -9px; border: 0; border-radius: 0; background: #C0C0C0; box-shadow: var(--bevel-up); }
+body[data-world="1"] .bw input[type=range]::-moz-range-thumb { width: 11px; height: 21px; border: 0; border-radius: 0; background: #C0C0C0; box-shadow: var(--bevel-up); }
+@media (max-width: 760px) { body[data-world="1"] .bw input[type=range] { width: 110px; } }

@@ -220,8 +220,8 @@ function drawStroke(o) {
   ctx.stroke();
 }
 
-// фон доски: белый / тёмно-серый, как был (запоминается); в дуэли — как раньше
-const BGC = { light: ["#ffffff", "#d3d7de"], dark: ["#262a31", "#3a3f48"] };
+// фон доски: светлый (чуть темнее белого, не слепит) / тёмно-серый, как был (запоминается); в дуэли — как раньше
+const BGC = { light: ["#F0F1F3", "#D0D4DB"], dark: ["#262a31", "#3a3f48"] };
 let bgMode = (() => { try { const s = localStorage.getItem("wb_bg"); if (s === "light" || s === "dark") return s; } catch (e) {} return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; })();
 const inkc = (c) => (bgMode === "dark" && !DM && (c === "#222222" || c === "#222" || c === "#000000" || c === "#000")) ? "#EDEDED" : c;   // чёрные чернила на тёмном фоне светлеют
 function setBg(m, save) {
@@ -411,7 +411,12 @@ $("val").addEventListener("input", () => { hsv.v = $("val").value / 100; pickCol
 const toggleCp = (on) => { const p = $("cp"); p.style.display = (on ?? p.style.display === "none") ? "flex" : "none"; if (p.style.display === "flex") { $("tasks").style.display = "none"; drawWheel(); } };
 $("custom").addEventListener("click", () => toggleCp());
 $("cpok").onclick = () => toggleCp(false);
-function setBrush(w) { brush = w; document.querySelectorAll("#wd i").forEach((x) => x.classList.toggle("on", +x.dataset.w === w)); }
+function setBrush(w) {
+  brush = Math.min(80, Math.max(1, +w)); const s = document.getElementById("bw"), v = document.getElementById("bwv");
+  document.querySelectorAll("#wd i").forEach((x) => x.classList.toggle("on", +x.dataset.w === brush));
+  if (s) s.value = brush; if (v) v.textContent = brush;
+}
+(function () { const s = document.getElementById("bw"); if (s) s.addEventListener("input", () => setBrush(+s.value)); })();
 document.querySelectorAll("#wd i").forEach((i) => i.addEventListener("click", () => setBrush(+i.dataset.w)));
 
 // ---------------------------------------------------------------- указатель
@@ -1158,7 +1163,7 @@ window.addEventListener("keydown", (e) => {
   if (k === "0") { zoomAt(VW / 2, VH / 2, 1 / cam.z); return; }
   if (k === "+" || k === "=") { zoomAt(VW / 2, VH / 2, 1.25); return; }
   if (k === "-" || k === "_") { zoomAt(VW / 2, VH / 2, 0.8); return; }
-  if (k === "[" || k === "]") { const ws_ = [2, 4, 9], i = ws_.indexOf(brush) + (k === "]" ? 1 : -1); setBrush(ws_[Math.min(2, Math.max(0, i))]); return; }
+  if (k === "[" || k === "]") { const st = brush > 30 ? 6 : brush > 12 ? 3 : brush > 6 ? 2 : 1; setBrush(brush + (k === "]" ? st : -st)); return; }
   const arrows = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] };
   if (arrows[k]) { e.preventDefault(); const s = (e.shiftKey ? 400 : 100) / cam.z; cam.x += arrows[k][0] * s; cam.y += arrows[k][1] * s; invalidate(); }
 });
