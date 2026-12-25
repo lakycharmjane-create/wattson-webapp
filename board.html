@@ -109,9 +109,12 @@
     @media (min-width: 761px) { #tools { top: calc(50% + 20px); max-height: calc(100% - 84px); } body.dm #tools { top: 50%; max-height: calc(100% - 24px); } }
     /* ползунок толщины линии (Классика) */
     .bw { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px 0 4px; width: 100%; }
-    .bw input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 22px; height: 120px; margin: 0; accent-color: var(--blue); cursor: pointer; }
+    .bw input[type=range] { width: 84px; height: 22px; margin: 0; accent-color: var(--blue); cursor: pointer; }
     .bw b { font: 700 11px system-ui, sans-serif; color: var(--muted); }
-    @media (max-width: 760px) { .bw { flex-direction: row; width: auto; padding: 0 6px; gap: 6px; } .bw input[type=range] { writing-mode: horizontal-tb; direction: ltr; width: 150px; height: 22px; } }
+    @media (max-width: 760px) { .bw { flex-direction: row; width: auto; padding: 0 6px; gap: 6px; } .bw input[type=range] { width: 150px; height: 22px; } }
+    /* «Классика» на компьютере: панель в два столбца, ползунок толщины горизонтальный на всю ширину */
+    @media (min-width: 761px) { body:not([data-world]) #tools { display: grid; grid-template-columns: repeat(2, 42px); gap: 4px; align-content: start; justify-items: center; }
+      body:not([data-world]) #tools .sep, body:not([data-world]) #tools .wd, body:not([data-world]) #tools .bw { grid-column: 1 / -1; width: 100%; } }
     @media (max-width: 760px) {
       #tools { left: 0; right: 0; top: auto; bottom: 0; transform: none; flex-direction: row; border-radius: 14px 14px 0 0; max-height: none; max-width: 100%; overflow-x: auto; overflow-y: hidden; align-items: center; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
       .sep { width: 1px; height: 26px; margin: 0 3px; }
@@ -302,7 +305,7 @@
       <p style="color:var(--muted);font-size:13px;margin:10px 0 0">Картинки и текст можно двигать, у картинки есть уголок для изменения размера. Файлы можно перетащить прямо на доску.</p>
     </div>
   </div>
-  <script src="board.js?v=56"></script>
+  <script src="board.js?v=57"></script>
   <script>
     (function () {
       var sw = document.getElementById("styleSw"), links = document.querySelectorAll("link[data-w98]");
