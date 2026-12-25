@@ -74,8 +74,7 @@
       if (m.type === 'attributes') {
         var t = m.target;
         if (t.classList && t.classList.contains('screen') && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) runIn(t);
-        if (t.id === 's-vs' && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) crtOff(720);
-        if (t.id === 's-battle' && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) crtOff(480);
+        if (t.id === 's-result' && t.classList.contains('on') && !/(^|\s)on(\s|$)/.test(m.oldValue || '')) crtOff(700);   // конец дуэли — «выключили телевизор»
         if (t.classList && t.classList.contains('overlay') && !t.classList.contains('hidden') && /hidden/.test(m.oldValue || '')) runIn(t);
       } else {
         m.addedNodes.forEach(function (n) {
