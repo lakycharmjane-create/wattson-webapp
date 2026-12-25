@@ -393,7 +393,8 @@ function renderItems() {
   }).join("") || `<span class="noitems">без предметов</span>`;
   const chatBtn = `<button class="it" data-act="chat" title="Чат с соперником">${ic("chat")}${D.unread ? `<small class="unread">${D.unread}</small>` : ""}</button>`;
   const quitBtn = `<button class="it" data-act="quit" title="Выйти из дуэли">${ic("door")}</button>`;
-  $("#items").innerHTML = items + `<button class="it" data-act="emote" title="Реакция">${ic("cat")}</button>` + chatBtn + quitBtn;
+  const chatInline = window.matchMedia("(min-width: 900px)").matches;     // на широком экране чат уже открыт справа — кнопка не нужна
+  $("#items").innerHTML = items + `<button class="it" data-act="emote" title="Реакция">${ic("cat")}</button>` + (chatInline ? "" : chatBtn) + quitBtn;
   $("#bItems").innerHTML = (on ? items : "") + chatBtn + quitBtn;
 }
 function itemTitle(k) { const it = S.me && S.me.shop && S.me.shop.find((x) => x.key === k); return it ? `${it.name}: ${it.desc}` : k; }
@@ -443,7 +444,7 @@ function syncChat() {                                      // на большо�
   c.classList.toggle("inline", inl); c.classList.toggle("hidden", !inl && !chatPop);
   if (inl) { D.unread = 0; renderChat(); }
 }
-window.addEventListener("resize", () => { if (D) syncChat(); });
+window.addEventListener("resize", () => { if (D) { syncChat(); renderItems(); } });
 function renderChat() {
   const log = $("#chatLog"), list = (D && D.chat) || [];
   log.innerHTML = list.length ? list.map((c) => `<div class="cm ${c.who}"><span>${esc(c.text)}</span></div>`).join("")
