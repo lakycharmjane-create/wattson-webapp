@@ -5,13 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Обоснования</title>
   <script>if (!/[?&]embed=1/.test(location.search)) document.write('<script src="https://telegram.org/js/telegram-web-app.js"></' + 'script>');</script>
-  <link rel="stylesheet" href="style.css?v=13">
-  <link rel="stylesheet" href="explain.css?v=1">
+  <link rel="stylesheet" href="ui.css?v=3">
+  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="explain.css?v=2">
+  <link rel="stylesheet" href="motion.css?v=2">
+  <script>try{if(sessionStorage.getItem("w_gate"))document.documentElement.setAttribute("data-gate-done","");else sessionStorage.setItem("w_gate","1")}catch(e){}</script>
+  <link rel="stylesheet" href="worlds.css?v=3">
 </head>
-<body>
+<body class="mode-modern" data-world="3" data-gate="Мир 3 · Мастерская">
   <!-- Экран 1: темы и подтемы -->
   <section id="picker" class="screen">
-    <header class="topbar"><div class="brand">✍️ Обоснования</div></header>
+    <header class="topbar"><div class="brand">Обоснования</div></header>
     <div class="units">
       <p class="legend">Как записывать объяснение решения по критериям ФИПИ: система отсчёта, модель, допущения, условия применимости законов. Выбери подтему.</p>
       <div id="topics"></div>
@@ -21,7 +25,7 @@
   <!-- Экран 2: упражнение -->
   <section id="lesson" class="screen hidden">
     <header class="lessonbar">
-      <button class="x" id="quit" aria-label="Выйти">✕</button>
+      <button class="x" id="quit" aria-label="Выйти"></button>
       <div class="progress"><div id="progFill"></div></div>
     </header>
     <main id="exercise" class="exercise"></main>
@@ -53,6 +57,7 @@
   <div id="sheet" class="sheet hidden"><div class="sheetbox" id="sheetBox"></div></div>
 
   <script src="explain_data.js?v=1"></script>
-  <script src="explain.js?v=1"></script>
+  <script src="explain.js?v=2"></script>
+  <script src="motion.js?v=1"></script>
 </body>
 </html>

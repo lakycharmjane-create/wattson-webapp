@@ -18,7 +18,7 @@ function haptic(kind) {
 }
 
 const DATA = window.EXPLAIN || [];
-const COLORS = ["#1cb0f6", "#a560e8", "#f28c28", "#58cc02", "#ff6b81"];
+const COLORS = ["#F6D868", "#B7CAEB", "#F5B8DA", "#BFF0DB", "#BBA8EA"];
 const SUBS = {};
 DATA.forEach((t) => t.subtopics.forEach((s) => { SUBS[s.id] = { topic: t, sub: s }; }));
 
@@ -32,11 +32,11 @@ function renderPicker() {
   const box = $("topics"); box.innerHTML = "";
   DATA.forEach((t, i) => {
     const g = document.createElement("div"); g.className = "exgroup";
-    g.innerHTML = `<div class="exhead" style="background:${COLORS[i % COLORS.length]}"><span>${t.emoji}</span><b>${esc(t.title)}</b><button class="mix">🧩 весь раздел</button></div>`;
+    g.innerHTML = `<div class="exhead" style="background:${COLORS[i % COLORS.length]}"><b>${esc(t.title)}</b><button class="mix">Весь раздел</button></div>`;
     g.querySelector(".mix").onclick = () => startDrill(t.subtopics, t.title);
     t.subtopics.forEach((s) => {
       const b = document.createElement("button"); b.className = "subbtn";
-      b.innerHTML = `<span>${esc(s.title)}</span><small>🧩${s.drill.length} · 📝${s.steps.length}</small>`;
+      b.innerHTML = `<span>${esc(s.title)}</span><small>${s.drill.length} допущ. · ${s.steps.length} шагов</small>`;
       b.onclick = () => openSheet(s.id);
       g.appendChild(b);
     });
@@ -48,9 +48,9 @@ function openSheet(sid) {
   const { sub } = SUBS[sid];
   const bx = $("sheetBox");
   bx.innerHTML = `<div class="sheettitle">${esc(sub.title)}</div><div class="lead">${esc(sub.lead)}</div>
-    <button class="btn" id="shDrill">🧩 Допущения (${sub.drill.length})</button>
-    <button class="btn blue" id="shBuild">📝 Собери объяснение (${sub.steps.length} шагов)</button>
-    <button class="btn ghostbtn" id="shRead">📖 Эталонное объяснение</button>
+    <button class="btn" id="shDrill">Допущения (${sub.drill.length})</button>
+    <button class="btn blue" id="shBuild">Собери объяснение (${sub.steps.length} шагов)</button>
+    <button class="btn ghostbtn" id="shRead">Эталонное объяснение</button>
     <button class="btn ghostbtn" id="shClose">Закрыть</button>`;
   $("sheet").classList.remove("hidden");
   $("shDrill").onclick = () => { closeSheet(); startDrill([sub], sub.title); };
@@ -60,7 +60,7 @@ function openSheet(sid) {
     bx.innerHTML = `<div class="sheettitle">${esc(sub.title)}</div>
       <div class="taskbox"><b>Задача</b>${esc(sub.example)}</div>
       <div class="etalon">${sub.steps.map((s) => `<div class="bsent"><i>${esc(s.l)}</i>${esc(s.t)}</div>`).join("")}</div>
-      <button class="btn blue" id="shBuild2">📝 Собрать самому</button>
+      <button class="btn blue" id="shBuild2">Собрать самому</button>
       <button class="btn ghostbtn" id="shBack">Назад</button>`;
     $("shBuild2").onclick = () => { closeSheet(); startBuild(sub); };
     $("shBack").onclick = () => openSheet(sid);

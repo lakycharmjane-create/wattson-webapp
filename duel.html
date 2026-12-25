@@ -9,7 +9,8 @@
   <link rel="stylesheet" href="duel.css?v=11">
   <link rel="stylesheet" href="motion.css?v=2">
   <script>try{if(sessionStorage.getItem("w_gate"))document.documentElement.setAttribute("data-gate-done","");else sessionStorage.setItem("w_gate","1")}catch(e){}</script>
-  <link rel="stylesheet" href="worlds.css?v=2">
+  <link rel="stylesheet" href="worlds.css?v=3">
+  <link rel="stylesheet" href="world1.css?v=1">
 </head>
 <body class="mode-pixel" data-world="1" data-gate="Мир 1 · Арена">
   <div id="app" class="dots-dark">
@@ -216,11 +217,30 @@
     <!-- итог дуэли -->
     <section class="screen result" id="s-result"></section>
 
+    <!-- рабочий стол: панель задач и меню «Пуск» (видны в лобби и на итоговых экранах) -->
+    <div class="startMenu" id="startMenu">
+      <button data-go="topBtn">Рейтинг</button><button data-go="shopBtn">Магазин</button><button data-go="chestsBtn">Сундуки</button><button data-go="rulesBtn">Правила</button>
+    </div>
+    <div class="taskbar">
+      <button class="tb-start" id="tbStart"><span class="tb-logo"><i></i><i></i><i></i><i></i></span>Пуск</button>
+      <div class="tb-task">Дуэль.exe</div>
+      <div class="tb-tray" id="tbClock">00:00</div>
+    </div>
     <!-- окна -->
     <div class="modal hidden" id="modal"><div class="sheet wnd" id="sheet"></div></div>
     <div class="toast hidden" id="toast"></div>
   </div>
   <script src="duel.js?v=11"></script>
   <script src="motion.js?v=1"></script>
+  <script>
+    (function () {
+      var m = document.getElementById("startMenu"), b = document.getElementById("tbStart"), c = document.getElementById("tbClock");
+      function clock() { var t = new Date(); c.textContent = ("0" + t.getHours()).slice(-2) + ":" + ("0" + t.getMinutes()).slice(-2); }
+      clock(); setInterval(clock, 20000);
+      b.addEventListener("click", function (e) { e.stopPropagation(); m.classList.toggle("open"); b.classList.toggle("open"); });
+      document.addEventListener("click", function () { m.classList.remove("open"); b.classList.remove("open"); });
+      m.addEventListener("click", function (e) { var t = e.target.closest("button"); if (!t) return; var x = document.getElementById(t.dataset.go); if (x) x.click(); });
+    })();
+  </script>
 </body>
 </html>

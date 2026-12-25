@@ -1,0 +1,161 @@
+/* МИР 1 «АРЕНА» — рабочий стол Windows 98 + аркада. Палитра — 16 цветов VGA из референсов (иконки, BSOD, кнопка «Пуск»):
+   бирюзовый рабочий стол, серые окна со скосами, синие заголовки, жёлтые награды, красные ошибки, фиолетовый «особый».
+   Розового нет. Подключать после worlds.css. */
+
+body[data-world="1"] {
+  --paper: #C0C0C0; --paper-1: #DFDFDF; --paper-2: #C0C0C0; --white: #FFFFFF;
+  --ink-0: #000000; --ink-1: #000080; --ink-2: #008080; --ink-3: #404040;
+  --mute: #808080; --line: #DFDFDF;
+  --sage: #FFD800; --sage-soft: #FFFF99; --lime: #FFD800; --lime-soft: #FFFF99;
+  --ok: #008000; --bad: #E00000; --warn: #FFD800;
+  --pink: #E00000; --cobalt: #0000FF;           /* для красно-синего разноса глитча */
+  --bw: 0px;
+  --bevel-up: inset -1px -1px #0a0a0a, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+  --bevel-dn: inset -1px -1px #ffffff, inset 1px 1px #808080, inset -2px -2px #dfdfdf, inset 2px 2px #0a0a0a;
+  --sh: var(--bevel-up); --sh-s: var(--bevel-up);
+  --gate-bg: #008080; --gate-ink: #FFFFFF;
+  --reveal: reveal-win; --rev-dur: .22s; --rev-ease: steps(3, end);
+  color: #FFFFFF;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='20' shape-rendering='crispEdges'%3E%3Cpath d='M1 1v15l4-4 3 7 2-1-3-7h6z' fill='white' stroke='black'/%3E%3C/svg%3E") 1 1, default;
+}
+body[data-world="1"] button, body[data-world="1"] .tile, body[data-world="1"] [role=button] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='20' shape-rendering='crispEdges'%3E%3Cpath d='M5 1h2v7h1V6h2v2h1V7h2v2h1V8h1v6l-2 5H6l-3-6V9h2z' fill='white' stroke='black'/%3E%3C/svg%3E") 6 1, pointer; }
+html:has(body[data-world="1"]) { background: #008080; }
+@keyframes reveal-win { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* ---- рабочий стол ---- */
+[data-world="1"] #app.dots-dark { background-color: #008080; background-image: none; }
+[data-world="1"] .muted { color: #DFDFDF; }
+[data-world="1"] .hint, [data-world="1"] .waiting { color: #FFFFFF; }
+[data-world="1"] .screen { bottom: 34px; padding-bottom: 8px; }
+#app:has(#s-battle.on) .screen, #app:has(#s-vs.on) .screen { bottom: 0; }
+#app:has(#s-battle.on) .taskbar, #app:has(#s-vs.on) .taskbar { display: none; }
+[data-world="1"] .h-pixel { text-shadow: 3px 3px 0 #000; color: #FFFFFF; }
+
+/* ---- «выпуклое»: кнопки, плашки, окна ---- */
+[data-world="1"] :is(.wnd, .btn, .pill, .stake, .opt-btn, .preset, .chip2, .pad button, .emotes button, .bag span, .it, .tile, .badge, .stat, .rpanel, .sheet, .chat, .cardwrap, .cfgLine) {
+  border: 0; border-radius: 0; box-shadow: var(--bevel-up); background-color: #C0C0C0; color: #000;
+}
+[data-world="1"] .btn, [data-world="1"] .opt-btn, [data-world="1"] .pad button, [data-world="1"] .stake, [data-world="1"] .preset, [data-world="1"] .chip2, [data-world="1"] .it {
+  font-family: var(--f-text); font-weight: 600; text-transform: none; letter-spacing: 0;
+}
+[data-world="1"] .btn { font-size: 14px; }
+[data-world="1"] :is(.btn, .opt-btn, .pad button, .stake, .preset, .chip2, .it, .tile, .emotes button):active:not(:disabled) {
+  transform: translate(1px, 1px); box-shadow: var(--bevel-dn);
+}
+[data-world="1"] :is(.stake.on, .preset.on, .chip2.on, .it.on) { background-color: #FFD800; color: #000; box-shadow: var(--bevel-dn); }
+[data-world="1"] .btn.gold, [data-world="1"] .opt-btn.main, [data-world="1"] .pad .ok { background-color: #FFD800; color: #000; box-shadow: 0 0 0 1px #000, var(--bevel-up); }
+[data-world="1"] .btn.green { background-color: #00A000; color: #FFF; }
+[data-world="1"] .btn.red { background-color: #E00000; color: #FFF; }
+[data-world="1"] .btn.ghost { background: transparent; box-shadow: none; color: #FFF; text-decoration: underline; }
+[data-world="1"] .btn:disabled { color: #808080; text-shadow: 1px 1px 0 #fff; }
+[data-world="1"] .pill.hot { background-color: #FFD800; }
+[data-world="1"] .badge { background-color: #E00000; color: #FFF; box-shadow: 0 0 0 1px #000; }
+[data-world="1"] .pad .fn { background-color: #DFDFDF; }
+
+/* ---- «вдавленное»: поля, шкалы, ответ ---- */
+[data-world="1"] :is(.field, .answer, .seg, .tbar, .linkbox, .rbar, .ans) { border: 0; border-radius: 0; box-shadow: var(--bevel-dn); background-color: #FFFFFF; color: #000; }
+[data-world="1"] .linkbox { background-color: #FFFFFF; color: #000; }
+[data-world="1"] .answer { font-size: 26px; }
+[data-world="1"] .answer.bad { background-color: #E00000; color: #FFF; }
+[data-world="1"] .av { border: 0; border-radius: 0; box-shadow: var(--bevel-dn); background-color: #FFFFFF; }
+[data-world="1"] .av.cat { background-color: #FFD800; }
+/* полоса прогресса как у Windows: синие блоки */
+[data-world="1"] .seg > i, [data-world="1"] .tbar i { background: repeating-linear-gradient(90deg, #000080 0 8px, transparent 8px 10px); }
+[data-world="1"] .seg, [data-world="1"] .tbar { padding: 2px; }
+
+/* ---- заголовки окон: синий с белым текстом и кнопкой «×» ---- */
+[data-world="1"] :is(.wnd-h, .stepHead, .chead, .sheet h2) {
+  background: linear-gradient(90deg, #000080, #1084D0); color: #FFFFFF; padding: 3px 4px 3px 6px; gap: 6px; min-height: 24px;
+}
+[data-world="1"] .stepHead b, [data-world="1"] .sheet h2 { font-family: var(--f-text); font-weight: 700; font-size: 13px; text-transform: none; letter-spacing: 0; }
+[data-world="1"] .stepHead small { display: none; }
+[data-world="1"] .stepHead .num { background: #FFD800; color: #000; width: 18px; height: 18px; font-size: 13px; box-shadow: 0 0 0 1px #000; }
+[data-world="1"] .chead .ct { text-transform: none; letter-spacing: 0; font-weight: 700; font-size: 13px; }
+[data-world="1"] .wnd-h::after, [data-world="1"] .stepHead::after {
+  content: "×"; margin-left: auto; flex: none; width: 18px; height: 16px; display: flex; align-items: center; justify-content: center;
+  background: #C0C0C0; color: #000; font: 700 14px/1 var(--f-text); box-shadow: var(--bevel-up);
+}
+[data-world="1"] .stepHead .grow { flex: 1; }
+[data-world="1"] .stepHead .link { color: #FFFFFF; text-decoration: underline; text-transform: none; letter-spacing: 0; font-size: 12px; }
+[data-world="1"] .ctools button { box-shadow: var(--bevel-up); background: #C0C0C0; color: #000; border: 0; }
+
+/* ---- лобби ---- */
+[data-world="1"] .nm { color: #FFFFFF; text-shadow: 2px 2px 0 #000; }
+[data-world="1"] .lg { color: #FFFF99; }
+[data-world="1"] .hero p { background: #FFFFE1; color: #000; box-shadow: 0 0 0 1px #000, 3px 3px 0 #000; padding: 8px 10px; position: relative; }
+[data-world="1"] .opt-btn .t small { color: #404040; }
+/* значки на рабочем столе: без рамки, подпись белая */
+[data-world="1"] .tiles .tile { background: transparent; box-shadow: none; color: #FFF; padding-top: 8px; }
+[data-world="1"] .tiles .tile b { color: #FFF; text-shadow: 1px 1px 0 #000; font-family: var(--f-text); font-size: 12px; text-transform: none; letter-spacing: 0; padding: 1px 3px; }
+[data-world="1"] .tiles .tile:active { box-shadow: none; transform: none; }
+[data-world="1"] .tiles .tile:active b, [data-world="1"] .tiles .tile:focus b { background: #000080; outline: 1px dotted #FFF; }
+[data-world="1"] .tiles .tile .ic { filter: drop-shadow(2px 2px 0 #000); width: 2.4em; height: 2.4em; }
+[data-world="1"] .tiles .tile:nth-child(1) .ic { color: #FF55FF; }   /* сундуки */
+[data-world="1"] .tiles .tile:nth-child(2) .ic { color: #FFD800; }   /* магазин */
+[data-world="1"] .tiles .tile:nth-child(3) .ic { color: #FFFF55; }   /* рейтинг */
+[data-world="1"] .tiles .tile:nth-child(4) .ic { color: #55FFFF; }   /* правила */
+[data-world="1"] .bagT { color: #FFFFFF; }
+
+/* ---- поиск / вызов ---- */
+[data-world="1"] .radar i { border-color: #FFFF55; }
+[data-world="1"] .cfgLine { background-color: #FFFFE1; box-shadow: 0 0 0 1px #000; }
+[data-world="1"] .envelope { color: #FFFF55; }
+
+/* ---- VS: синий экран смерти против красного ---- */
+[data-world="1"] .vsSide.you { background: #0000AA; color: #FFF; }
+[data-world="1"] .vsSide.opp { background: #AA0000; color: #FFF; }
+[data-world="1"] .vsSide .l { color: #FFFF55; }
+[data-world="1"] .vsText { color: #FFD800; text-shadow: 4px 4px 0 #000; }
+[data-world="1"] .vsCount { color: #FFFFFF; text-shadow: 3px 3px 0 #000; }
+
+/* ---- бой ---- */
+[data-world="1"] .cardwrap { background-color: #C0C0C0; }
+[data-world="1"] .timer, [data-world="1"] .score b { color: #FFF; text-shadow: 2px 2px 0 #000; }
+[data-world="1"] .pips i { box-shadow: 0 0 0 1px #000; }
+[data-world="1"] .chip { border: 0; box-shadow: 0 0 0 1px #000; }
+[data-world="1"] .emotes { background: #C0C0C0; box-shadow: var(--bevel-up); border: 0; }
+[data-world="1"] .overlay { background: rgba(0, 128, 128, .85); }
+[data-world="1"] .rpanel { box-shadow: var(--bevel-up), 6px 6px 0 -1px #C0C0C0, 6px 6px 0 0 #000, 12px 12px 0 -1px #C0C0C0, 12px 12px 0 0 #000; }
+[data-world="1"] .rpanel.you { background-color: #FFFFE1; } [data-world="1"] .rpanel.opp { background-color: #C0C0C0; }
+
+/* ---- итог: победа как аркадный «WINNER», награды как окна и цветные ярлыки ---- */
+[data-world="1"] .result .banner { text-shadow: 4px 4px 0 #000; color: #FFF; }
+[data-world="1"] .result .banner.win { color: #FFD800; }
+[data-world="1"] .result .banner.loss { color: #FF5555; }
+[data-world="1"] .scorePanel { background-color: #C0C0C0; color: #000; box-shadow: var(--bevel-up); }
+[data-world="1"] .scorePanel.win { background-color: #000080 !important; background-image: none !important; color: #FFF; }
+[data-world="1"] .scorePanel.win .sp b { color: #FFD800; text-shadow: 3px 3px 0 #000; }
+[data-world="1"] .chestDrop { background-color: #800080 !important; background-image: none !important; color: #FFF; box-shadow: var(--bevel-up); }
+[data-world="1"] .chestDrop b { color: #FFF; }
+[data-world="1"] .loot span { background-image: none !important; box-shadow: var(--bevel-up); color: #000; }
+[data-world="1"] .loot span:nth-child(3n+1) { background-color: #FFD800 !important; transform: rotate(-3deg); }
+[data-world="1"] .loot span:nth-child(3n+2) { background-color: #55FFFF !important; transform: rotate(2deg); }
+[data-world="1"] .loot span:nth-child(3n) { background-color: #55FF55 !important; transform: rotate(-1.5deg); }
+[data-world="1"] .toast { background: #FFFFE1; color: #000; border: 0; box-shadow: 0 0 0 1px #000, 3px 3px 0 #000; }
+[data-world="1"] .modal { background: rgba(0, 128, 128, .8); }
+[data-world="1"] .topRow.me, [data-world="1"] .chestCell.gold { background-color: #FFD800 !important; }
+
+/* ---- панель задач ---- */
+.taskbar { display: none; }
+[data-world="1"] .taskbar {
+  display: flex; align-items: center; gap: 4px; position: absolute; left: 0; right: 0; bottom: 0; height: 34px; z-index: 12;
+  padding: 3px 4px max(3px, env(safe-area-inset-bottom)); background: #C0C0C0; box-shadow: inset 0 1px 0 #DFDFDF, inset 0 2px 0 #FFFFFF; color: #000; font-family: var(--f-text); font-size: 13px;
+}
+.tb-start, .tb-task, .tb-tray { height: 26px; display: flex; align-items: center; gap: 6px; padding: 0 8px; font-weight: 700; border: 0; background: #C0C0C0; color: #000; font-family: inherit; font-size: 13px; }
+.tb-start { box-shadow: var(--bevel-up); }
+.tb-start:active, .tb-start.open { box-shadow: var(--bevel-dn); }
+.tb-logo { width: 16px; height: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; }
+.tb-logo i { display: block; } .tb-logo i:nth-child(1) { background: #FF0000; } .tb-logo i:nth-child(2) { background: #00A800; } .tb-logo i:nth-child(3) { background: #0000FF; } .tb-logo i:nth-child(4) { background: #FFD800; }
+.tb-task { flex: 1; min-width: 0; justify-content: flex-start; box-shadow: var(--bevel-dn); background-image: repeating-conic-gradient(#C0C0C0 0 25%, #FFF 0 50%); background-size: 2px 2px; overflow: hidden; white-space: nowrap; }
+.tb-tray { box-shadow: var(--bevel-dn); font-weight: 500; font-family: var(--f-mono); }
+.startMenu { position: absolute; left: 2px; bottom: 34px; z-index: 13; width: 200px; background: #C0C0C0; box-shadow: var(--bevel-up); padding: 2px 2px 2px 26px; display: none; color: #000; }
+.startMenu.open { display: block; }
+.startMenu::before { content: "WATTSON 98"; position: absolute; left: 2px; top: 2px; bottom: 2px; width: 22px; background: #000080; color: #FFF; font: 700 14px/22px var(--f-text); writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; padding: 6px 0; }
+.startMenu button { display: flex; width: 100%; align-items: center; gap: 8px; padding: 8px 6px; border: 0; background: transparent; color: #000; font: 600 14px var(--f-text); text-align: left; }
+.startMenu button:hover, .startMenu button:active { background: #000080; color: #FFF; }
+.startMenu hr { margin: 2px 0; border: 0; border-top: 1px solid #808080; border-bottom: 1px solid #FFF; }
+#app:not(:has(#s-lobby.on)) .tb-start { display: none; }
+
+[data-world="1"] .vs { padding-bottom: 0; }
+[data-world="1"] .wnd .h-pixel { color: #000080; text-shadow: 2px 2px 0 #FFFFFF; }
+[data-world="1"] .scorePanel.win > span { color: #FFF; }

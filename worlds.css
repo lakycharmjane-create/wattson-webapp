@@ -33,28 +33,9 @@ body[data-world]::after {
 .screen:not(.hidden) > *, .screen.on > * { animation-name: var(--reveal, reveal); animation-duration: var(--rev-dur, .42s); animation-timing-function: var(--rev-ease, cubic-bezier(0.22, 1, 0.36, 1)); }
 @keyframes reveal-1 { from { clip-path: inset(0 0 100% 0); } 60% { clip-path: inset(0 0 30% 0); } to { clip-path: inset(0); } }
 @keyframes reveal-3 { from { opacity: 0; transform: translateY(12px) scale(.94); } to { opacity: 1; transform: none; } }
-@keyframes glitch { 0% { text-shadow: 3px 0 var(--pink), -3px 0 var(--cobalt); } 50% { text-shadow: -2px 0 var(--pink), 2px 0 var(--cobalt); } 100% { text-shadow: none; } }
+@keyframes glitch { 0% { text-shadow: 3px 0 var(--pink), -3px 0 var(--cobalt); } 50% { text-shadow: -2px 0 var(--pink), 2px 0 var(--cobalt); } 100% { text-shadow: 3px 3px 0 #000; } }
 
-/* =====================================================
-   МИР 1 — АРЕНА (дуэли, магазин, Марафон): брутализм + пиксель, розовый как «жизнь/урон»
-   ===================================================== */
-body[data-world="1"] {
-  --pink: #E0629C; --pink-soft: #FAE6F1; --pink-deep: #C7889F; --cobalt: #2C4F83; --cobalt-soft: #ABB9C8;
-  --gate-bg: #060606; --gate-ink: #F4F4F4; --gate-dur: .26s; --gate-ease: steps(4, end);
-  --rev-dur: .24s;
-}
-/* «розовые» карточки в духе Pixo: плита-сетка, жёсткая тень; только у наград */
-.pxcard, [data-world="1"] .chestDrop, [data-world="1"] .scorePanel.win, [data-world="1"] .loot span {
-  background-color: #E0629C !important; color: #060606;
-  background-image: linear-gradient(rgba(255,255,255,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.22) 1px, transparent 1px);
-  background-size: 12px 12px;
-}
-[data-world="1"] .pill.hot, [data-world="1"] .badge { background: var(--pink); color: #060606; }
-[data-world="1"] .pips i.l { background: var(--pink); }
-[data-world="1"] .vsText { color: var(--pink); }
-[data-world="1"] .vsText { animation: glitch .3s steps(3) both; }
-[data-world="1"] .result .banner { animation: bannerSpring .45s var(--spring-soft) both, glitch .3s steps(3) both !important; }
-[data-world="1"] .wnd-h { background: var(--cobalt); }
+/* МИР 1 — АРЕНА: см. world1.css (Windows 98 + аркада) */
 
 /* =====================================================
    МИР 2 — ГРАФИТ (лидеры, профиль, доска): матовые серые плиты, цвета нет, радиус 20
