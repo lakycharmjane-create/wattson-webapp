@@ -274,3 +274,6 @@ body[data-world="1"] { --ok: #377E22; --bad: #EA3323; --pink: #EA3323; --cobalt:
 [data-world="1"] .th::after { content: ""; order: 1; width: 32px; height: 14px; background: var(--cap2) no-repeat; flex: none; }
 [data-world="1"] .th > .btn.sq:last-child { order: 2; width: 16px; height: 14px; padding: 0; background: var(--cap1) no-repeat !important; box-shadow: none; font-size: 0; color: transparent; margin-left: 2px; }
 [data-world="1"] .th > .btn.sq:last-child .ic { display: none; }
+
+/* иконки режимов — готовые цветные, с контуром внутри картинки: без подкраски и фильтров */
+[data-world="1"] .preset .ic { filter: none !important; width: 32px; height: 32px; }

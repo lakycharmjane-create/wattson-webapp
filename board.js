@@ -200,15 +200,15 @@ function bbox(o) {
   if (o.type === "text") return textBox(o);
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const [x, y] of o.p) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
-  const sw = o.w / cam.z, r = sw / 2;          // толщина линии — в пикселях экрана, в мире она зависит от масштаба
-  return { x: x0 - r, y: y0 - r, w: x1 - x0 + sw, h: y1 - y0 + sw };
+  const r = o.w / 2;
+  return { x: x0 - r, y: y0 - r, w: x1 - x0 + o.w, h: y1 - y0 + o.w };
 }
 
 function drawStroke(o) {
   const p = o._n === undefined ? o.p : o.p.slice(0, o._n); if (!p.length) return;
-  ctx.strokeStyle = ctx.fillStyle = o.c; ctx.lineWidth = o.w / cam.z; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.strokeStyle = ctx.fillStyle = o.c; ctx.lineWidth = o.w; ctx.lineCap = "round"; ctx.lineJoin = "round";
   if (p.length < 3) {
-    if (p.length === 1 || (p[0][0] === p[1][0] && p[0][1] === p[1][1])) { ctx.beginPath(); ctx.arc(p[0][0], p[0][1], o.w / cam.z / 2, 0, 7); ctx.fill(); return; }
+    if (p.length === 1 || (p[0][0] === p[1][0] && p[0][1] === p[1][1])) { ctx.beginPath(); ctx.arc(p[0][0], p[0][1], o.w / 2, 0, 7); ctx.fill(); return; }
     ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(p[1][0], p[1][1]); ctx.stroke(); return;
   }
   ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
@@ -416,7 +416,7 @@ const distSeg = (px, py, ax, ay, bx, by) => {
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 };
 function strokeHit(s, wx, wy, r) {
-  const p = s.p, rr = r + s.w / cam.z / 2;
+  const p = s.p, rr = r + s.w / 2;
   if (p.length === 1) return Math.hypot(wx - p[0][0], wy - p[0][1]) <= rr;
   for (let i = 1; i < p.length; i++) if (distSeg(wx, wy, p[i - 1][0], p[i - 1][1], p[i][0], p[i][1]) <= rr) return true;
   return false;
@@ -461,7 +461,7 @@ cv.addEventListener("pointerdown", (e) => {
 
   if (tool === "pen") {
     if (!online) { toast("Нет связи с сервером"); return; }
-    const o = { id: newId(), type: "stroke", c: color, w: Math.max(0.5, +brush.toFixed(2)), p: [[+wx.toFixed(1), +wy.toFixed(1)]] };
+    const o = { id: newId(), type: "stroke", c: color, w: +brush.toFixed(2), p: [[+wx.toFixed(1), +wy.toFixed(1)]] };
     objs.set(o.id, o);
     action = { kind: "pen", o, buf: [o.p[0]], timer: setInterval(flushPen, 60) };
     invalidate();
@@ -907,7 +907,7 @@ function aiSpot() {                                    // свободное м�
 async function aiDoodle() {
   ai.busy = true; ai.mood = "happy";
   const sp = aiSpot(), shapes = DOODLES[Math.floor(Math.random() * DOODLES.length)]();
-  const strokes = shapes.map((pts) => ({ id: "a" + newId(), type: "stroke", c: "#de955a", w: 3, p: pts.map(([x, y]) => [+(sp.x + x * sp.S).toFixed(1), +(sp.y + y * sp.S).toFixed(1)]), ai: 1, tmp: 1, _n: 0 }));
+  const strokes = shapes.map((pts) => ({ id: "a" + newId(), type: "stroke", c: "#de955a", w: +Math.max(1.5, 3 / cam.z).toFixed(2), p: pts.map(([x, y]) => [+(sp.x + x * sp.S).toFixed(1), +(sp.y + y * sp.S).toFixed(1)]), ai: 1, tmp: 1, _n: 0 }));
   const t = ["Это тебе ", "Заскучал и порисовал ", "Рисую, пока ты думаешь "][Math.floor(Math.random() * 3)];
   send({ t: "cat_doodle", say: t, strokes: strokes.map((o) => ({ c: o.c, w: o.w, p: o.p })) });
   strokes.forEach((o) => objs.set(o.id, o));

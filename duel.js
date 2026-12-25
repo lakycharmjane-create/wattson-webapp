@@ -21,14 +21,14 @@ const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ==
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ITEM_ORDER = ["smoke", "clock", "shield", "hint", "peek", "marker"];
 // пиксельные иконки из icons.svg (эмодзи в интерфейсе не используем)
-const ic = (n, c) => `<svg class="ic ${c || ""}" aria-hidden="true"><use href="icons.svg?v=2#i-${n}"/></svg>`;
+const ic = (n, c) => `<svg class="ic ${c || ""}" aria-hidden="true"><use href="icons.svg?v=3#i-${n}"/></svg>`;
 const ITEM_ICON = { smoke: "smoke", clock: "clock", shield: "shield", hint: "bulb", peek: "eye", marker: "marker" };
 const itemIc = (k, c) => ic(ITEM_ICON[k] || "gift", c);
 const DEF_CFG = { rounds: 3, level: 0, seconds: 240, section: "", items: true };
 const PRESETS = [
-  { ico: "clock", name: "Блиц", sub: "1 задача · 2 мин", cfg: { rounds: 1, level: 0, seconds: 120, section: "", items: true } },
-  { ico: "swords", name: "Классика", sub: "до 2 побед", cfg: { ...DEF_CFG } },
-  { ico: "trophy", name: "Марафон", sub: "до 3 побед", cfg: { rounds: 5, level: 0, seconds: 360, section: "", items: true } },
+  { ico: "p_blitz", name: "Блиц", sub: "1 задача · 2 мин", cfg: { rounds: 1, level: 0, seconds: 120, section: "", items: true } },
+  { ico: "p_classic", name: "Классика", sub: "до 2 побед", cfg: { ...DEF_CFG } },
+  { ico: "p_marathon", name: "Марафон", sub: "до 3 побед", cfg: { rounds: 5, level: 0, seconds: 360, section: "", items: true } },
   { ico: "check", name: "Базовый", sub: "только 1 уровень", cfg: { rounds: 3, level: 1, seconds: 240, section: "", items: true } },
   { ico: "flame", name: "Повышенный", sub: "только 2 уровень", cfg: { rounds: 3, level: 2, seconds: 360, section: "", items: true } },
 ];
