@@ -3,10 +3,10 @@
 // Объекты доски: stroke (штрих), image (картинка), text (текст). Координаты — «мировые», камера: cam {x, y, z}.
 //   экран = (мир − cam) · z      мир = экран / z + cam
 
-// ⚔️ Режим дуэли (dm=1): доска внутри окна дуэли, у каждого игрока своя закрытая комната; ro=1 — только смотреть (предмет «подглядеть»).
+//  Режим дуэли (dm=1): доска внутри окна дуэли, у каждого игрока своя закрытая комната; ro=1 — только смотреть (предмет «подглядеть»).
 // Управляет страница дуэли (duel.html) через postMessage: {dm:"round", n, img} — новый раунд, {dm:"smoke", a} — дым над условием, {dm:"end"} — конец.
 const DM = new URLSearchParams(location.search).get("dm") === "1", RO = DM && new URLSearchParams(location.search).get("ro") === "1";
-// 🖍 gf=1 — «маркер»: чужая доска, где можно только рисовать красным, пока не кончится время (потом сервер стирает каракули)
+//  gf=1 — «маркер»: чужая доска, где можно только рисовать красным, пока не кончится время (потом сервер стирает каракули)
 const GF = DM && new URLSearchParams(location.search).get("gf") === "1";
 const dm = { want: null, done: 0, taskId: "", smoke: 0, skipClear: 0, autoFit: false };
 const tg = !DM && window.Telegram ? window.Telegram.WebApp : null;
@@ -29,6 +29,7 @@ function toast(text, ms = 2200) { const t = $("toast"); t.textContent = text; t.
 const cv = $("cv"), ctx = cv.getContext("2d");
 let dpr = 1, VW = 0, VH = 0;
 const cam = { x: -200, y: -150, z: 1 };
+const PIC = (n, c) => `<svg class="ic ${c || ""}" aria-hidden="true"><use href="icons.svg?v=3#i-${n}"/></svg>`;
 const objs = new Map();                       // id → объект (порядок = порядок наложения)
 let selected = null;                          // id выделенного объекта
 let tool = "select", color = "#222222", brush = 4;
@@ -36,7 +37,7 @@ if (GF) { color = "#ff2d55"; brush = 6; }
 let hist = [], redo = [];                     // история моих действий {op:"add"|"del", obj}
 const cursors = new Map();                    // who → {x, y, c, t}
 let dirty = true;
-// 🐱 Ваттсон — ИИ-помощник: «живой» курсор-кот (мировые координаты), реплика-облачко, настроение
+//  Ваттсон — ИИ-помощник: «живой» курсор-кот (мировые координаты), реплика-облачко, настроение
 const catImg = new Image(); catImg.src = "cat.png"; catImg.onload = () => { dirty = true; };
 const ai = { lead: "", on: false, x: 0, y: 0, tx: 0, ty: 0, k: 4.5, mood: "chill", text: "", shown: 0, pause: 0, doneAt: 0, resolve: null, thinking: false, busy: false, nextIdle: 0, last: 0 };
 const invalidate = () => { dirty = true; };
@@ -55,7 +56,7 @@ function connect() {
   if (!WS_URL) { showMsg("Сервер доски не подключён. Открой доску через бота: команда /together."); return; }
   const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
   if (user) myName = user.first_name;
-  if (DM) myName = RO ? "👀" : GF ? "🖍" : (Q.get("n") || "Игрок").slice(0, 24);
+  if (DM) myName = RO ? "глаз" : GF ? "маркер" : (Q.get("n") || "Игрок").slice(0, 24);
   ws = new WebSocket(`${WS_URL}${WS_URL.includes("?") ? "&" : "?"}room=${ROOM}`);
   ws.onopen = () => send({ t: "hello", name: myName, uid: UID, init: (tg && tg.initData) || "" });
   ws.onmessage = (ev) => {
@@ -77,10 +78,10 @@ function connect() {
       case "checked":
         if (m.who === myName && m.ok !== null) setTimeout(() => send({ t: "diary_get", uid: UID, codes: [] }), 800);
         if (m.ok === null) toast(`Для задачи ${m.code} нет эталонного ответа`);
-        else { toast(`${m.ok ? "✅" : "❌"} ${m.who}: ${m.ok ? "верно!" : "неверно, попробуй ещё"}${m.v === -1 ? " (ответ в базе ФИПИ не подтвердил — возможна ошибка в эталоне)" : ""}`, m.v === -1 ? 6000 : 3500); if (m.ok && m.who === myName) { solved.add(m.code); if (TASKS) renderTasks(); } if (ai.on && !ai.busy && !ai.thinking) { if (!m.ok && m.who === myName) aiErrOffer(); else aiRun(() => aiReact(m.ok ? "happy" : "oops", m.ok ? "Есть! Так держать 😺" : "Хм, не сходится. Хочешь, разберём вместе? Напиши мне.")); } }
+        else { toast(`${m.ok ? "" : ""} ${m.who}: ${m.ok ? "верно!" : "неверно, попробуй ещё"}${m.v === -1 ? " (ответ в базе ФИПИ не подтвердил — возможна ошибка в эталоне)" : ""}`, m.v === -1 ? 6000 : 3500); if (m.ok && m.who === myName) { solved.add(m.code); if (TASKS) renderTasks(); } if (ai.on && !ai.busy && !ai.thinking) { if (!m.ok && m.who === myName) aiErrOffer(); else aiRun(() => aiReact(m.ok ? "happy" : "oops", m.ok ? "Есть! Так держать " : "Хм, не сходится. Хочешь, разберём вместе? Напиши мне.")); } }
         break;
-      case "revealed": toast(`Ответ к ${m.code}: ${m.answer}  (${m.v === 1 ? "подтверждён ФИПИ ✔" : m.v === -1 ? "ФИПИ НЕ подтвердил — сомнительный" : "эталон от ИИ, не официальный"})`, 9000); break;
-      case "ai_join": aiJoin(); if (m.who === myName) aiHello(); else aiLog("sys", "🐱 Ваттсон на доске"); break;
+      case "revealed": toast(`Ответ к ${m.code}: ${m.answer}  (${m.v === 1 ? "подтверждён ФИПИ " : m.v === -1 ? "ФИПИ НЕ подтвердил — сомнительный" : "эталон от ИИ, не официальный"})`, 9000); break;
+      case "ai_join": aiJoin(); if (m.who === myName) aiHello(); else aiLog("sys", " Ваттсон на доске"); break;
       case "ai_q": aiLog("me", m.who === myName ? m.text : `${m.who}: ${m.text}`); break;
       case "ai_think": aiThink(); break;
       case "cat_lead":                                   // сервер назначил ведущего игрока: рядом с ним кот
@@ -94,18 +95,18 @@ function connect() {
       case "coins":                                      // монеты за верное решение
         if (m.why === "peek") toast("Ответ уже показывали — за эту задачу монеты не начисляются", 4500);
         else if (m.why === "cap") toast((m.parts || [])[0] || "Дневной лимит монет исчерпан", 6000);
-        else if (m.n > 0) toast(`🪙 +${m.n} за задачу (${(m.parts || []).join(", ")}). Всего с доски: ${m.total}`, 6000);
+        else if (m.n > 0) toast(` +${m.n} за задачу (${(m.parts || []).join(", ")}). Всего с доски: ${m.total}`, 6000);
         break;
       case "cat_hi": ai.hi = m.say || ""; bondShow(m); break;                          // личное приветствие кота (помнит тебя) и уровень дружбы
       case "bond":
         bondShow(m);
-        if (m.up) { toast(`💞 Дружба с Ваттсоном: «${m.name}»!`, 5000); aiRun(() => aiReact("happy", `Слушай, а мы теперь «${m.name.toLowerCase()}» 😺`)); }
+        if (m.up) { toast(` Дружба с Ваттсоном: «${m.name}»!`, 5000); aiRun(() => aiReact("happy", `Слушай, а мы теперь «${m.name.toLowerCase()}» `)); }
         break;
       case "cheer": aiRun(() => aiReact("happy", m.say)); break;
-      case "ai_wait": aiLog("sys", m.n === 1 && m.now ? `Ваттсон отвечает ${m.now} — ты следующий ✋` : `Твой вопрос в очереди, впереди: ${m.n} ⏳`); break;
+      case "ai_wait": aiLog("sys", m.n === 1 && m.now ? `Ваттсон отвечает ${m.now} — ты следующий ` : `Твой вопрос в очереди, впереди: ${m.n} `); break;
       case "ai_act": aiRun(() => aiAct(m)); break;
       case "ai_err": aiFail(m.why, m.who); break;
-      case "ai_left": aiLeft = m.n; aiLog("sys", m.n > 0 ? `Осталось пробных запросов: ${m.n}` : "Это был последний пробный запрос. Дальше — со своим ключом 🔑"); break;
+      case "ai_left": aiLeft = m.n; aiLog("sys", m.n > 0 ? `Осталось пробных запросов: ${m.n}` : "Это был последний пробный запрос. Дальше — со своим ключом "); break;
       case "focusobj": { const o = objs.get(m.id); if (o) { focusOn(o); selected = o.id; invalidate(); } break; }
       case "sol_err": toast(`Для задачи ${m.code} нет готового решения`); break;
       case "upd": { const o = objs.get(m.id); if (o) { Object.assign(o, m); delete o.t; invalidate(); } break; }
@@ -113,17 +114,17 @@ function connect() {
       case "del": objs.delete(m.id); if (selected === m.id) selected = null; invalidate(); break;
       case "clear": if (DM && dm.skipClear > 0) { dm.skipClear--; break; }        // свою же очистку (между раундами) сервер эхом возвращает — не стираем только что положенное условие
         objs.clear(); selected = null; hist = []; redo = []; syncButtons(); invalidate(); if (!DM) toast("Доску очистили"); break;
-      case "locked": wantOpen = false; showMsg("🔒 Время подсматривания вышло"); break;
+      case "locked": wantOpen = false; showMsg(" Время подсматривания вышло"); break;
       case "cur": cursors.set(m.who, { x: m.x, y: m.y, c: m.c, t: Date.now() }); invalidate(); break;
       case "peers": setPeers(m.n, m.names); break;
-      case "fipi_err": toast(`Задача с кодом ${m.code || "…"} не найдена 🙈`); break;
+      case "fipi_err": toast(`Задача с кодом ${m.code || "…"} не найдена `); break;
       case "full": wantOpen = false; showMsg("В этой комнате уже сидят четверо. Создай новую через бота."); break;
       case "denied": wantOpen = false; showMsg("Не удалось проверить, что ты из Telegram. Открой доску через бота."); break;
     }
   };
   ws.onclose = (e) => {
     if (!online) fails++; online = false; setPeers(0, []);
-    if (e && e.code === 1000 && (e.reason === "time" || e.reason === "locked")) { wantOpen = false; if (RO) showMsg("🔒 Время подсматривания вышло"); if (GF) showMsg("🖍 Время маркера вышло — каракули стёрты"); return; }
+    if (e && e.code === 1000 && (e.reason === "time" || e.reason === "locked")) { wantOpen = false; if (RO) showMsg(" Время подсматривания вышло"); if (GF) showMsg(" Время маркера вышло — каракули стёрты"); return; }
     if (e && e.code === 1000 && e.reason === "replaced") { wantOpen = false; showMsg("Доска открыта в другом окне — закрой лишнее или обнови страницу"); return; }
     if (wantOpen) setTimeout(connect, 1500);
   };
@@ -133,7 +134,7 @@ function setPeers(n, names) {
   const p = $("peers");
   p.classList.toggle("on", n >= 2);
   const others = names.filter((x, i) => !(x === myName && names.indexOf(x) === i));
-  p.textContent = !online ? (fails >= 3 ? "нет связи — сеть может блокировать сервер, попробуй VPN" : "нет связи…") : n >= 2 ? `👥 ${others.join(", ") || "друг"} на доске` : "ты один — позови друга";
+  p.textContent = !online ? (fails >= 3 ? "нет связи — сеть может блокировать сервер, попробуй VPN" : "нет связи…") : n >= 2 ? ` ${others.join(", ") || "друг"} на доске` : "ты один — позови друга";
 }
 
 // ---------------------------------------------------------------- рисование на холсте
@@ -259,7 +260,7 @@ function draw() {
     ctx.strokeRect(b.x - pad, b.y - pad, b.w + 2 * pad, b.h + 2 * pad); ctx.setLineDash([]);
     if (so.type !== "stroke") {
       const r = 7 / cam.z;
-      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#1c8ef6"; ctx.lineWidth = 2 / cam.z;
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#000080"; ctx.lineWidth = 2 / cam.z;
       ctx.beginPath(); ctx.rect(b.x + b.w + pad - r, b.y + b.h + pad - r, 2 * r, 2 * r); ctx.fill(); ctx.stroke();
     }
   }
@@ -693,24 +694,24 @@ function renderTasks() {
   const nOk = TASKS.filter((t) => markOf(t.c) === 1).length, nBad = TASKS.filter((t) => markOf(t.c) === 2).length, pa = 100 * nOk / N, pb = 100 * (nOk + nBad) / N;
   $("tbar").style.background = `linear-gradient(to right, #58cc02 ${pa}%, #ff6b6b ${pa}% ${pb}%, var(--line) ${pb}%)`;
   const coins = diaryData && diaryData.coins ? diaryData.coins.total : 0;
-  $("tsum").innerHTML = `<span>✅ ${nOk}</span><span>❌ ${nBad}</span><span>⬜ ${N - nOk - nBad}</span>` + (coins ? `<span class="coin">🪙 ${coins}</span>` : "");
+  $("tsum").innerHTML = `<span>верно ${nOk}</span><span>ошибки ${nBad}</span><span>не тронуто ${N - nOk - nBad}</span>` + (coins ? `<span class="coin">${coins} мон.</span>` : "");
   const st = [["", "Все"], ["todo", "Не решены"], ["wrong", "С ошибками"], ["done", "Решены"]];
   $("schips").innerHTML = st.map(([s, l]) => `<i class="${s === tstat ? "on" : ""}" data-s="${s}">${l}</i>`).join("");
   $("schips").querySelectorAll("i").forEach((i) => i.addEventListener("click", () => { tstat = i.dataset.s; renderTasks(); }));
   const weak = (diaryData && diaryData.topics ? diaryData.topics : []).slice(0, 4);               // слабые темы: нажми — в списке останутся задачи этой темы
-  $("tweak").innerHTML = weak.map((t) => { const k = String(t.k).split(" ")[0]; return `<i data-k="${k}">⚠ ${t.name.slice(0, 26)} · ${t.wrong}</i>` + (FORMULA_UNITS.has(t.u) ? `<i class="fm" data-u="${t.u}" title="Повторить формулы">📖</i>` : ""); }).join("");
+  $("tweak").innerHTML = weak.map((t) => { const k = String(t.k).split(" ")[0]; return `<i data-k="${k}"> ${t.name.slice(0, 26)} · ${t.wrong}</i>` + (FORMULA_UNITS.has(t.u) ? `<i class="fm" data-u="${t.u}" title="Повторить формулы">${PIC("book")}</i>` : ""); }).join("");
   $("tweak").querySelectorAll("i").forEach((i) => i.addEventListener("click", () => { if (i.dataset.u) openFormulas(i.dataset.u); else { $("tq").value = $("tq").value === i.dataset.k ? "" : i.dataset.k; tsec = ""; tstat = ""; renderTasks(); } }));
   const okStat = (t) => !tstat || (tstat === "done" && markOf(t.c) === 1) || (tstat === "wrong" && markOf(t.c) === 2) || (tstat === "todo" && markOf(t.c) !== 1);
   const list = TASKS.filter((t) => (!tsec || t.s === tsec) && okStat(t) && (!q || t.c.toLowerCase().includes(q) || t.t.toLowerCase().includes(q) || (t.k || "").toLowerCase().includes(q)));
   $("tcount").textContent = `${list.length} из ${N}`;
-  $("tlist").innerHTML = list.slice(0, 150).map((t) => `<div class="ti ${markOf(t.c) === 1 ? "done" : markOf(t.c) === 2 ? "bad" : ""}" data-c="${t.c}"><b>${t.c}${markOf(t.c) === 1 ? " ✅" : markOf(t.c) === 2 ? " ❌" : ""}${t.v === -1 ? " ⚠️" : ""}</b>${t.t.replace(/</g, "&lt;")}<small>${(t.k || t.s || "").replace(/</g, "&lt;")}</small></div>`).join("") || "<div class='ti'>Ничего не найдено</div>";
+  $("tlist").innerHTML = list.slice(0, 150).map((t) => `<div class="ti ${markOf(t.c) === 1 ? "done" : markOf(t.c) === 2 ? "bad" : ""}" data-c="${t.c}"><b>${t.c}${markOf(t.c) === 1 ? " · верно" : markOf(t.c) === 2 ? " · ошибки" : ""}${t.v === -1 ? " · ответ не подтверждён" : ""}</b>${t.t.replace(/</g, "&lt;")}<small>${(t.k || t.s || "").replace(/</g, "&lt;")}</small></div>`).join("") || "<div class='ti'>Ничего не найдено</div>";
   $("tlist").querySelectorAll(".ti[data-c]").forEach((d) => d.addEventListener("click", () => loadCode(d.dataset.c)));
 }
 // карта тем: каждая клетка — тема кодификатора (зелёное — решено верно, красное — были ошибки); нажал — сразу открывается подходящая задача
 function renderMap() {
   const box = $("tmap"); box.textContent = "";
   if (!diaryData || !diaryData.map) { box.textContent = "Загружаю…"; return; }
-  const lg = document.createElement("div"); lg.className = "tlegend"; lg.textContent = "🟩 верно   🟥 ошибки   ⬜ не тронуто"; box.appendChild(lg);
+  const lg = document.createElement("div"); lg.className = "tlegend"; lg.textContent = "зелёная — верно · красная — ошибки · серая — не тронуто"; box.appendChild(lg);
   for (const sec of diaryData.map) {
     const h = document.createElement("div"); h.className = "dsec"; h.textContent = `${sec.s} · ${sec.ok}/${sec.total}`; box.appendChild(h);
     const grid = document.createElement("div"); grid.className = "dgrid"; box.appendChild(grid);
@@ -720,7 +721,7 @@ function renderMap() {
       b.style.background = `linear-gradient(to right, #58cc02 ${a}%, #ff6b6b ${a}% ${w}%, var(--line) ${w}%)`;
       b.onclick = () => {
         const pool = t.wrongC.length ? t.wrongC : t.noneC;
-        if (!pool.length) { toast(`${t.k} ${t.name} — тема закрыта 🎉`, 2600); return; }
+        if (!pool.length) { toast(`${t.k} ${t.name} — тема закрыта `, 2600); return; }
         toggleMap(false); loadCode(pool[Math.floor(Math.random() * pool.length)]); toast(`${t.k} ${t.name}`, 2600);
       };
       grid.appendChild(b);
@@ -728,7 +729,7 @@ function renderMap() {
   }
 }
 function toggleMap(on) {
-  showMap = on ?? !showMap; $("tasks").classList.toggle("map", showMap); $("tmapBtn").textContent = showMap ? "📚" : "🗺";
+  showMap = on ?? !showMap; $("tasks").classList.toggle("map", showMap); $("tmapBtn").innerHTML = showMap ? PIC("book") : PIC("pin");
   if (showMap) { renderMap(); if (!diaryData) send({ t: "diary_get", uid: UID, codes: [] }); }
 }
 $("tmapBtn").onclick = () => toggleMap();
@@ -753,7 +754,7 @@ $("trandom").onclick = () => {
   if (pool.length) loadCode(pool[Math.floor(Math.random() * pool.length)].c);
 };
 
-// ---------------------------------------------------------------- 🐱 Ваттсон (ИИ-помощник)
+// ----------------------------------------------------------------  Ваттсон (ИИ-помощник)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // запасной «переводчик» LaTeX в обычный текст — на случай, если модель всё же напишет $\frac{a}{b}$
 const SUP = { 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹", "+": "⁺", "-": "⁻", "−": "⁻", n: "ⁿ" };
@@ -814,7 +815,7 @@ function aiJoin() {                                     // кот прилета
   ai.nextIdle = ai.enterUntil + 1500; ai.nextSwitch = performance.now() + 40000 + Math.random() * 50000;
   aiMoveTo(tx, ty, 2.6); invalidate();
 }
-function aiHello() { aiRun(async () => { await aiMoveTo(ai.tx, ai.ty, 2.6); await sleep(350); ai.mood = "happy"; const t = ai.hi || "Мяу! Я Ваттсон 😺 Что решаем? Пиши, что у тебя не получается."; ai.hi = ""; aiLog("cat", t); await aiSay(t); ai.mood = "chill"; }); }
+function aiHello() { aiRun(async () => { await aiMoveTo(ai.tx, ai.ty, 2.6); await sleep(350); ai.mood = "happy"; const t = ai.hi || "Мяу! Я Ваттсон  Что решаем? Пиши, что у тебя не получается."; ai.hi = ""; aiLog("cat", t); await aiSay(t); ai.mood = "chill"; }); }
 const aiMoveTo = (x, y, k = 4.5) => new Promise((res) => {
   ai.tx = x; ai.ty = y; ai.k = k * (0.8 + Math.random() * 0.5); const t0 = performance.now();
   (function w() { if (Math.hypot(ai.x - ai.tx, ai.y - ai.ty) * cam.z < 8 || performance.now() - t0 > 3000) res(); else setTimeout(w, 40); })();
@@ -832,8 +833,8 @@ function aiThink() { aiJoin(); ai.thinking = true; ai.busy = true; ai.mood = "th
 function aiFail(why, who) {
   if (/^(badkey|quota)$/.test(why) && who && who !== myName) why = "fail";   // чужой ключ — не моё дело
   aiBusyDone(); ai.thinking = false; ai.busy = false; ai.mood = "oops";
-  const t = { fast: "Не так быстро, я не успеваю мурлыкать 😼", limit: "На сегодня пробные запросы закончились. Подключи свой ключ или приходи завтра!", nokey: "Меня ещё не подключили на сервере 🙈",
-    fail: "Мяу, что-то заглючило. Спроси ещё раз.", busy: "Твой вопрос уже в очереди — подожди ответа 😺", full: "Ко мне очередь из пяти человек 🙀 Подожди немного и спроси ещё раз.", badkey: "Ключ не подошёл 🙈 Проверь, что скопировал его целиком, и вставь заново.", quota: "У твоего ключа сейчас кончился лимит запросов 😿 Подожди минутку (или до завтра) и спроси ещё раз.", trial_over: "Пять пробных запросов закончились 😺 Дальше — со своим ключом, это две минуты!", setup: "Это уже вопрос для ИИ 🧠 Нужен твой ключ или пробные запросы. А формулы, единицы, калькулятор и подсказки к задачам работают и так 😺" }[why] || "Мяу, что-то пошло не так.";
+  const t = { fast: "Не так быстро, я не успеваю мурлыкать ", limit: "На сегодня пробные запросы закончились. Подключи свой ключ или приходи завтра!", nokey: "Меня ещё не подключили на сервере ",
+    fail: "Мяу, что-то заглючило. Спроси ещё раз.", busy: "Твой вопрос уже в очереди — подожди ответа ", full: "Ко мне очередь из пяти человек  Подожди немного и спроси ещё раз.", badkey: "Ключ не подошёл  Проверь, что скопировал его целиком, и вставь заново.", quota: "У твоего ключа сейчас кончился лимит запросов  Подожди минутку (или до завтра) и спроси ещё раз.", trial_over: "Пять пробных запросов закончились  Дальше — со своим ключом, это две минуты!", setup: "Это уже вопрос для ИИ  Нужен твой ключ или пробные запросы. А формулы, единицы, калькулятор и подсказки к задачам работают и так " }[why] || "Мяу, что-то пошло не так.";
   aiLog("cat", t); aiRun(() => aiSay(t));
   if (why === "setup") showSetup("Для этого вопроса нужен ИИ — подключи ключ или возьми пробные запросы.");
   else if (why === "badkey") { keySave(""); showSetup("Ключ не подошёл — вставь его заново."); }
@@ -906,7 +907,7 @@ async function aiDoodle() {
   ai.busy = true; ai.mood = "happy";
   const sp = aiSpot(), shapes = DOODLES[Math.floor(Math.random() * DOODLES.length)]();
   const strokes = shapes.map((pts) => ({ id: "a" + newId(), type: "stroke", c: "#de955a", w: +Math.max(1.5, 3 / cam.z).toFixed(2), p: pts.map(([x, y]) => [+(sp.x + x * sp.S).toFixed(1), +(sp.y + y * sp.S).toFixed(1)]), ai: 1, tmp: 1, _n: 0 }));
-  const t = ["Это тебе 😺", "Заскучал и порисовал 🐾", "Рисую, пока ты думаешь ✨"][Math.floor(Math.random() * 3)];
+  const t = ["Это тебе ", "Заскучал и порисовал ", "Рисую, пока ты думаешь "][Math.floor(Math.random() * 3)];
   send({ t: "cat_doodle", say: t, strokes: strokes.map((o) => ({ c: o.c, w: o.w, p: o.p })) });
   strokes.forEach((o) => objs.set(o.id, o));
   for (const o of strokes) { await aiMoveTo(o.p[0][0], o.p[0][1], 5); await aiReveal(o); }
@@ -926,13 +927,13 @@ async function aiDoodleShow(m) {                      // чужие караку
 }
 async function aiOffer() {
   ai.busy = true; ai.mood = "think"; aiLook();
-  const t = ["Тебе подсказать? 😺", "Ты тут? Если застрял — скажи, подскажу 🐱", "Давно тишина… Подсказать, с чего начать?", "Хм, думаешь? Могу подсказать, если хочешь 😺"][Math.floor(Math.random() * 4)];
+  const t = ["Тебе подсказать? ", "Ты тут? Если застрял — скажи, подскажу ", "Давно тишина… Подсказать, с чего начать?", "Хм, думаешь? Могу подсказать, если хочешь "][Math.floor(Math.random() * 4)];
   aiLog("cat", t);
   if ($("aip").style.display === "flex" && !aiSetup && (aiKey || aiTrial)) {
     const row = document.createElement("div"); row.className = "offer";
     const mk = (label, fn) => { const b = document.createElement("button"); b.className = "btn ghost"; b.textContent = label; b.onclick = () => { row.remove(); fn(); }; row.appendChild(b); };
     mk("Да, подскажи", () => aiAsk("Подскажи, с чего начать и на что обратить внимание?"));
-    mk("Я сам", () => { const r = "Ок, я рядом 😺"; aiLog("cat", r); aiRun(() => aiSay(r)); });
+    mk("Я сам", () => { const r = "Ок, я рядом "; aiLog("cat", r); aiRun(() => aiSay(r)); });
     $("ailog").appendChild(row); $("ailog").scrollTop = $("ailog").scrollHeight;
     setTimeout(() => row.remove(), 60000);
   }
@@ -984,7 +985,7 @@ function drawCat() {
   const name = "Ваттсон", tw = ctx.measureText(name).width + 12;
   ctx.fillStyle = "#c7742e"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(sx - tw / 2, sy + h * 0.5, tw, 18, 6) : ctx.rect(sx - tw / 2, sy + h * 0.5, tw, 18); ctx.fill();
   ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText(name, sx, sy + h * 0.5 + 9); ctx.textAlign = "left";
-  const em = ai.thinking ? "💭" : { think: "🤔", happy: "✨", oops: "❗" }[ai.mood] || "";
+  const em = ai.thinking ? "" : { think: "", happy: "", oops: "" }[ai.mood] || "";
   if (em && (ai.thinking || ai.busy)) { ctx.font = "16px system-ui"; ctx.fillText(em, sx + w / 2 - 6, sy - h * 0.55 - 4 + bob); }
   const bub = $("aib");
   const txt = ai.thinking ? ".".repeat(1 + Math.floor(now / 380) % 3) : ai.text.slice(0, Math.floor(ai.shown));
@@ -1032,7 +1033,7 @@ $("aiKeyBtn").onclick = () => (aiSetup ? (aiKey || aiTrial ? (aiSetup = false, a
 $("aiKeySave").onclick = () => {
   const v = $("aiKeyIn").value.trim();
   if (!KEY_OK.test(v)) { $("aiKeyMsg").textContent = "Не похоже на ключ — скопируй его целиком (без пробелов)."; return; }
-  keySave(v); aiSetup = false; aiGate(); aiLog("sys", "🔑 Ключ сохранён — спрашивай!"); toast("Ключ сохранён ✅"); setTimeout(() => $("aiIn").focus(), 50);
+  keySave(v); aiSetup = false; aiGate(); aiLog("sys", " Ключ сохранён — спрашивай!"); toast("Ключ сохранён "); setTimeout(() => $("aiIn").focus(), 50);
 };
 $("aiKeyDel").onclick = () => { keySave(""); showSetup("Ключ удалён."); };
 $("aiFree").onclick = () => { aiFree = true; lsSet("wf", "1"); aiSetup = false; aiGate(); aiLog("sys", "Без ИИ: подсказки к задачам, формулы, калькулятор, единицы и постоянные работают без ключа"); setTimeout(() => $("aiIn").focus(), 50); };
@@ -1045,7 +1046,7 @@ $("aiClean").onclick = () => { const ids = [...objs.values()].filter((o) => o.ai
 function bondShow(m) {                                  // значок дружбы в шапке окна кота: уровень и полоса до следующего
   const el = $("aiBond"); if (!el || m.lvl == null) return;
   const to = m.next ? ` · ${m.bond}/${m.next}` : "";
-  el.textContent = `💞 ${m.lvlName || m.name}`; el.title = `Дружба с Ваттсоном${to}`;
+  el.textContent = ` ${m.lvlName || m.name}`; el.title = `Дружба с Ваттсоном${to}`;
 }
 function aiBusyDone() { clearTimeout(aiBusyTimer); aiBusyTimer = 0; }
 function snapshot() {
@@ -1058,7 +1059,7 @@ function snapshot() {
 function aiAsk(text, mode, answer) {
   if (!online) { toast("Нет связи с сервером"); return; }
   if (!aiKey && !aiTrial && !aiFree) { showSetup(); return; }
-  if (aiBusyTimer) { toast("Ваттсон ещё думает 😼"); return; }
+  if (aiBusyTimer) { toast("Ваттсон ещё думает "); return; }
   if (!ai.on) send({ t: "ai_join" });
   ai.nudges = 0; ai.lastAct = performance.now();
   aiBusyTimer = setTimeout(() => { aiBusyTimer = 0; if (ai.thinking) aiFail("fail"); }, 120000);
@@ -1067,26 +1068,26 @@ function aiAsk(text, mode, answer) {
 // быстрые кнопки над строкой ввода: проверка решения, «что дано», формула, единицы и подсказка по нарастающей (1 → 2 → 3)
 const hintLv = {};
 const nextHint = () => Math.min(3, (hintLv[curCode || ""] || 0) + 1);
-function refreshChips() { const b = $("qHint"); if (b) b.textContent = `💡 Подсказка ${nextHint()}`; }
-$("qCheck").onclick = () => aiAsk("🔍 Проверь моё решение", "check");
-$("qGiven").onclick = () => aiAsk("📋 Что дано?", "given");
-$("qFormula").onclick = () => aiAsk("🧮 Какая формула?", "formula");
-$("qUnits").onclick = () => aiAsk("📏 Проверь единицы", "units");
-$("qScheme").onclick = () => aiAsk("🖼 Схема к задаче", "scheme");
-$("qForces").onclick = () => aiAsk("➡ Проверь силы", "forces");
-$("qFormat").onclick = () => aiAsk("📐 Оформление как на ЕГЭ", "format");
-$("qHint").onclick = () => { const lv = nextHint(); hintLv[curCode || ""] = lv; aiAsk(`💡 Подсказка ${lv}`, "hint" + lv); refreshChips(); };
+function refreshChips() { const b = $("qHint"); if (b) b.textContent = ` Подсказка ${nextHint()}`; }
+$("qCheck").onclick = () => aiAsk(" Проверь моё решение", "check");
+$("qGiven").onclick = () => aiAsk(" Что дано?", "given");
+$("qFormula").onclick = () => aiAsk(" Какая формула?", "formula");
+$("qUnits").onclick = () => aiAsk(" Проверь единицы", "units");
+$("qScheme").onclick = () => aiAsk(" Схема к задаче", "scheme");
+$("qForces").onclick = () => aiAsk(" Проверь силы", "forces");
+$("qFormat").onclick = () => aiAsk(" Оформление как на ЕГЭ", "format");
+$("qHint").onclick = () => { const lv = nextHint(); hintLv[curCode || ""] = lv; aiAsk(` Подсказка ${lv}`, "hint" + lv); refreshChips(); };
 refreshChips();
 // после неверного ответа кот предлагает найти ошибку (тип ошибки + наводящий вопрос)
 let lastAns = "";
 function aiErrOffer() {
-  const t = "Не сошлось 😿 Хочешь, найдём, где ошибка?";
+  const t = "Не сошлось  Хочешь, найдём, где ошибка?";
   aiLog("cat", t); aiRun(() => aiReact("oops", t));
   if ($("aip").style.display === "flex" && !aiSetup && (aiKey || aiTrial)) {
     const row = document.createElement("div"); row.className = "offer";
     const mk = (label, fn) => { const b = document.createElement("button"); b.className = "btn ghost"; b.textContent = label; b.onclick = () => { row.remove(); fn(); }; row.appendChild(b); };
-    mk("Да, найдём", () => aiAsk("🔎 Разбери мою ошибку", "error", lastAns));
-    mk("Сам", () => { const r = "Хорошо, пробуй ещё 😺"; aiLog("cat", r); aiRun(() => aiSay(r)); });
+    mk("Да, найдём", () => aiAsk(" Разбери мою ошибку", "error", lastAns));
+    mk("Сам", () => { const r = "Хорошо, пробуй ещё "; aiLog("cat", r); aiRun(() => aiSay(r)); });
     $("ailog").appendChild(row); $("ailog").scrollTop = $("ailog").scrollHeight;
     setTimeout(() => row.remove(), 90000);
   }
@@ -1095,7 +1096,7 @@ function aiSend() { const t = $("aiIn").value.trim(); if (!t) return; $("aiIn").
 $("aiGo").onclick = aiSend;
 $("aiIn").addEventListener("keydown", (e) => { if (e.key === "Enter") aiSend(); if (e.key === "Escape") $("aiIn").blur(); e.stopPropagation(); });
 
-// ---------------------------------------------------------------- 📓 Дневник ошибок: слабые темы, похожие задачи, повторение формул, итоги варианта
+// ----------------------------------------------------------------  Дневник ошибок: слабые темы, похожие задачи, повторение формул, итоги варианта
 const FORMULA_UNITS = new Set(["1.1", "1.2", "1.3", "1.4", "1.5", "2.1", "2.2", "3.1", "3.2"]);   // темы, для которых есть «Повторение формул»
 function openFormulas(u) {                              // повторение формул — окно поверх доски; доска остаётся жить под ним
   $("fframe").src = "index.html?r=" + encodeURIComponent(u) + "&embed=1"; $("fview").style.display = "flex";
@@ -1111,7 +1112,7 @@ $("fclose").onclick = closeFormulas;
 const inviteLink = () => (BOT ? `https://t.me/${BOT}?start=room_${ROOM}` : location.href);
 $("invite").onclick = () => {
   const link = inviteLink();
-  if (tg && tg.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent("Давай решать задачи по физике вместе! 🧠")}`);
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent("Давай решать задачи по физике вместе! ")}`);
   else if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => toast("Ссылка скопирована"));
   else prompt("Ссылка для друга:", link);
 };
@@ -1155,8 +1156,8 @@ window.addEventListener("blur", () => { spaceDown = false; });
 
 window.addEventListener("resize", resize);
 resize(); syncButtons(); setTool("select"); setPeers(0, []);
-// ---------------------------------------------------------------- ⚔️ режим дуэли
-function drawSmoke(o) {                                   // 💨 соперник бросил шашку: условие на доске тоже затянуто дымом
+// ----------------------------------------------------------------  режим дуэли
+function drawSmoke(o) {                                   //  соперник бросил шашку: условие на доске тоже затянуто дымом
   ctx.save(); ctx.beginPath(); ctx.rect(o.x, o.y, o.w, o.h); ctx.clip();
   ctx.fillStyle = `rgba(120,120,135,${dm.smoke})`; ctx.fillRect(o.x, o.y, o.w, o.h);
   for (let i = 0; i < 7; i++) {
