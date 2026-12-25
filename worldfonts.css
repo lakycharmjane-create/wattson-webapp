@@ -1,0 +1,39 @@
+/* Шрифты миров (после worlds.css / world1.css).
+   Мир 1 «Арена» — Press Start 2P (широкий пиксельный, как Ithaca);  Мир 2 «Графит» — Unbounded (широкий жирный, как Druk Wide);
+   Мир 3 «Мастерская» — Cormorant (высокая антиква, как Panama/Coventry) + Playfair Display Italic (каллиграфический акцент, как Sloop Script); текст везде Inter. */
+
+/* ---------- Мир 1 ---------- */
+body[data-world="1"] { --f-pixel: "Press Start 2P", "Tiny5", monospace; }
+[data-world="1"] .h-pixel { font-family: var(--f-pixel); line-height: 1.3; letter-spacing: 0; }
+[data-world="1"] .hero h1.h-pixel { font-size: 19px; margin-bottom: 8px; }
+[data-world="1"] #s-queue h2, [data-world="1"] #s-invite h2, [data-world="1"] #s-conn h2 { font-size: 15px; }
+[data-world="1"] .vsText { font-size: 36px; line-height: 1.1; }
+[data-world="1"] .vsCount { font-size: 34px; }
+[data-world="1"] .result .banner { font-size: 22px; line-height: 1.35; }
+[data-world="1"] .rpanel .big { font-size: 17px; line-height: 1.3; }
+[data-world="1"] .topRow .rk { font-size: 12px; }
+[data-world="1"] .emotes button { font-size: 10px; }
+[data-world="1"] .gw { white-space: nowrap; }
+
+/* ---------- Мир 2 ---------- */
+body[data-world="2"] { --f-head: "Unbounded", "Inter", system-ui, sans-serif; }
+[data-world="2"] .hero h1 { font-size: 27px; line-height: 1.15; font-weight: 600; letter-spacing: -.01em; }
+[data-world="2"] .pl .step { font-size: 26px; font-weight: 700; padding-top: 10px; }
+[data-world="2"] .av { font-size: 17px; font-weight: 700; }
+[data-world="2"] .pl.p1 .av { font-size: 22px; }
+[data-world="2"] .row .av { font-size: 15px; }
+[data-world="2"] .mine .big { font-size: 19px; }
+
+/* ---------- Мир 3 ---------- */
+body[data-world="3"] { --f-head: "Cormorant", "Times New Roman", serif; --f-accent: "Playfair Display", Georgia, serif; }
+[data-world="3"] .brand { font-size: 30px; font-weight: 700; letter-spacing: 0; }
+[data-world="3"] .task { font-size: 40px; font-weight: 700; line-height: 1; }
+[data-world="3"] .sheettitle { font-size: 32px; font-weight: 700; }
+[data-world="3"] .introcard .name { font-size: 26px; font-weight: 700; }
+[data-world="3"] .feedback .title { font-size: 30px; font-weight: 700; }
+[data-world="3"] .donebox h1 { font-size: 50px; font-weight: 700; line-height: 1; font-family: var(--f-accent); font-style: italic; text-transform: none; }
+[data-world="3"] .statcard b { font-size: 46px; font-weight: 700; }
+[data-world="3"] h2.says { font-size: 30px; font-weight: 700; }
+[data-world="3"] .exhead b { font-size: 28px; font-weight: 700; line-height: 1; }
+[data-world="3"] .premise { font-size: 34px; font-weight: 700; line-height: 1.05; }
+[data-world="3"] .legend { font-family: var(--f-accent); font-style: italic; font-size: 15px; }
