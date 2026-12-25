@@ -388,5 +388,6 @@ body[data-world="1"] #app, body[data-world="1"] #app.dots-dark { background: tra
 
 /* подпись под «Мои предметы» не должна зависеть от того, куда попал горизонт обоев: тёмная плашка */
 [data-world="1"] #s-lobby #dailyHint:not(:empty) {
-  align-self: center; background: rgba(0, 0, 0, .62); padding: 5px 12px; box-shadow: 0 0 0 1px #000; max-width: 94%;
+  align-self: center; max-width: 94%; padding: 6px 10px; background: #FFFFE1; box-shadow: 0 0 0 1px #000, 3px 3px 0 #000;
+  color: #000 !important; text-shadow: none !important; font-size: 12px; line-height: 1.4;
 }
