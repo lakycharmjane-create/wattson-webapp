@@ -137,7 +137,7 @@ body[data-world="1"] .sw.rainbow.on, body[data-world="1"] .sw.rainbow:active { b
 /* ползунок толщины — как «трекбар» Windows 98: вдавленная дорожка и выпуклый бегунок */
 body[data-world="1"] .bw { grid-column: 1 / -1; padding: 4px 2px 6px; gap: 3px; }
 body[data-world="1"] .bw b { color: #000; font: 600 11px var(--f-mono); min-width: 22px; text-align: center; background: #FFFFFF; box-shadow: var(--bevel-dn); padding: 1px 3px; }
-body[data-world="1"] .bw input[type=range] { -webkit-appearance: none; appearance: none; background: none; width: 76px; height: 24px; accent-color: #000; }
+body[data-world="1"] .bw input[type=range] { -webkit-appearance: none; appearance: none; background: none; writing-mode: horizontal-tb; direction: ltr; width: 76px; height: 24px; accent-color: #000; }
 body[data-world="1"] .bw input[type=range]::-webkit-slider-runnable-track { height: 4px; background: #C0C0C0; box-shadow: inset 1px 1px #808080, inset -1px -1px #FFFFFF, inset 2px 2px #0A0A0A; }
 body[data-world="1"] .bw input[type=range]::-moz-range-track { height: 4px; background: #C0C0C0; box-shadow: inset 1px 1px #808080, inset -1px -1px #FFFFFF, inset 2px 2px #0A0A0A; }
 body[data-world="1"] .bw input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 11px; height: 21px; margin-top: -9px; border: 0; border-radius: 0; background: #C0C0C0; box-shadow: var(--bevel-up); }

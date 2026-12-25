@@ -109,9 +109,9 @@
     @media (min-width: 761px) { #tools { top: calc(50% + 20px); max-height: calc(100% - 84px); } body.dm #tools { top: 50%; max-height: calc(100% - 24px); } }
     /* ползунок толщины линии (Классика) */
     .bw { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px 0 4px; width: 100%; }
-    .bw input[type=range] { width: 38px; height: 18px; margin: 0; accent-color: var(--blue); cursor: pointer; }
+    .bw input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 22px; height: 120px; margin: 0; accent-color: var(--blue); cursor: pointer; }
     .bw b { font: 700 11px system-ui, sans-serif; color: var(--muted); }
-    @media (max-width: 760px) { .bw { flex-direction: row; width: auto; padding: 0 6px; gap: 6px; } .bw input[type=range] { width: 92px; } }
+    @media (max-width: 760px) { .bw { flex-direction: row; width: auto; padding: 0 6px; gap: 6px; } .bw input[type=range] { writing-mode: horizontal-tb; direction: ltr; width: 150px; height: 22px; } }
     @media (max-width: 760px) {
       #tools { left: 0; right: 0; top: auto; bottom: 0; transform: none; flex-direction: row; border-radius: 14px 14px 0 0; max-height: none; max-width: 100%; overflow-x: auto; overflow-y: hidden; align-items: center; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
       .sep { width: 1px; height: 26px; margin: 0 3px; }
@@ -157,7 +157,7 @@
   <script>try{if(window.parent!==window||sessionStorage.getItem("w_gate"))document.documentElement.setAttribute("data-gate-done","");else sessionStorage.setItem("w_gate","1")}catch(e){}</script>
   <link rel="stylesheet" href="worlds.css?v=3" data-w98>
   <link rel="stylesheet" href="world1.css?v=6" data-w98>
-  <link rel="stylesheet" href="board1.css?v=8" data-w98>
+  <link rel="stylesheet" href="board1.css?v=9" data-w98>
   <script>(function(){var s="w98";try{s=localStorage.getItem("wb_style")||"w98"}catch(e){}if(window.parent!==window)s="w98";window.__wbStyle=s;if(s==="classic")[].forEach.call(document.querySelectorAll("link[data-w98]"),function(l){l.disabled=true})})();</script>
 </head>
 <body data-world="1" data-gate="Мир 1 · Доска">
@@ -302,7 +302,7 @@
       <p style="color:var(--muted);font-size:13px;margin:10px 0 0">Картинки и текст можно двигать, у картинки есть уголок для изменения размера. Файлы можно перетащить прямо на доску.</p>
     </div>
   </div>
-  <script src="board.js?v=55"></script>
+  <script src="board.js?v=56"></script>
   <script>
     (function () {
       var sw = document.getElementById("styleSw"), links = document.querySelectorAll("link[data-w98]");
