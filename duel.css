@@ -38,7 +38,7 @@ body {
 .top .seg { border-color: var(--ink-0); background: var(--ink-1); }
 .pills { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
 .pill { display: inline-flex; align-items: center; gap: 6px; background: var(--paper); color: var(--ink-0); border: var(--bw) solid var(--ink-0); padding: 2px 8px; font-family: var(--f-mono); font-weight: 700; font-size: 13px; white-space: nowrap; }
-.pill.hot { background: var(--orange); }
+.pill.hot { background: var(--sage); }
 
 .lobbyMain { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 0 4px 10px 0; -webkit-overflow-scrolling: touch; }
 .lcol { display: flex; flex-direction: column; gap: 14px; }
@@ -69,7 +69,7 @@ body {
   background: var(--white); color: var(--ink-0); border: var(--bw) solid var(--ink-0); padding: 10px 12px; box-shadow: var(--sh-s);
 }
 .opt-btn:active { transform: translate(2px, 2px); box-shadow: none; }
-.opt-btn.main { background: var(--orange); }
+.opt-btn.main { background: var(--sage); }
 .opt-btn .ico { flex: none; display: flex; }
 .opt-btn .t { flex: 1; min-width: 0; } .opt-btn .t b { display: block; font-family: var(--f-head); font-size: 17px; text-transform: uppercase; } .opt-btn .t small { display: block; font-size: 12px; color: var(--ink-3); line-height: 1.25; }
 .opt-btn .go { flex: none; display: flex; }
@@ -78,7 +78,7 @@ body {
 .tile { position: relative; padding: 12px 2px 9px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; box-shadow: var(--sh-s); }
 .tile b { font-family: var(--f-mono); font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
 .tile:active { transform: translate(2px, 2px); box-shadow: none; }
-.badge { position: absolute; top: -9px; right: -6px; min-width: 22px; height: 22px; background: var(--orange); color: var(--ink-0); border: var(--bw) solid var(--ink-0); font-style: normal; font-family: var(--f-mono); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+.badge { position: absolute; top: -9px; right: -6px; min-width: 22px; height: 22px; background: var(--sage); color: var(--ink-0); border: var(--bw) solid var(--ink-0); font-style: normal; font-family: var(--f-mono); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
 .bagBox { display: flex; flex-direction: column; gap: 6px; align-items: center; }
 .bagT { color: var(--line); }
 .bag { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
@@ -133,7 +133,7 @@ body {
 @keyframes inL { from { transform: translateX(-100%); } } @keyframes inR { from { transform: translateX(100%); } }
 .vsSide .n { font-family: var(--f-head); font-size: 28px; font-weight: 700; text-transform: uppercase; } .vsSide .l { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--line); }
 .vsMid { text-align: center; padding: 8px 0; z-index: 1; }
-.vsText { font-size: 64px; color: var(--orange); }
+.vsText { font-size: 64px; color: var(--sage); }
 .vsStake { font-family: var(--f-mono); font-weight: 700; font-size: 13px; text-transform: uppercase; min-height: 22px; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .vsCount { font-size: 56px; min-height: 60px; color: var(--paper); }
 .vsCount.tick { animation: popin .35s steps(4) both; }
@@ -218,7 +218,7 @@ body {
 .pad button:active { transform: translate(2px, 2px); box-shadow: none; }
 .pad .fn { background: var(--paper-2); }
 .pad .w2 { grid-column: span 2; }
-.pad .ok { background: var(--orange); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.pad .ok { background: var(--sage); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
 .pad .ic.back { transform: scaleX(-1); }
 .pad.off button { opacity: .45; pointer-events: none; }
 
@@ -242,9 +242,9 @@ body {
 .resHero { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .rEmoji { display: flex; color: var(--lime); }
 .result .banner { font-family: var(--f-pixel); font-size: 44px; text-transform: uppercase; line-height: 1; animation: popin .4s steps(4) both; }
-.result .banner.win { color: var(--orange); } .result .banner.loss { color: var(--line); } .result .banner.draw, .result .banner.void { color: var(--paper); }
+.result .banner.win { color: var(--sage); } .result .banner.loss { color: var(--line); } .result .banner.draw, .result .banner.void { color: var(--paper); }
 .scorePanel { width: 100%; display: flex; align-items: center; justify-content: center; gap: 18px; background: var(--paper); color: var(--ink-0); border: var(--bw) solid var(--ink-0); box-shadow: var(--sh); padding: 12px 10px; }
-.scorePanel.win { background: var(--orange); }
+.scorePanel.win { background: var(--sage); }
 .scorePanel .sp { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .scorePanel .sp b { font-family: var(--f-head); font-size: 56px; font-weight: 700; line-height: 1; }
 .scorePanel .sp small { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -253,7 +253,7 @@ body {
 .stat { display: flex; justify-content: space-between; align-items: center; background: var(--paper); color: var(--ink-0); border: var(--bw) solid var(--ink-0); padding: 10px 14px; font-family: var(--f-mono); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; animation: fadeIn .3s both; }
 .stat b { font-size: 18px; font-weight: 700; letter-spacing: 0; }
 .up { color: #3C7A38; } .down { color: var(--bad); }
-.chestDrop { width: 100%; display: flex; align-items: center; gap: 12px; background: var(--orange); color: var(--ink-0); border: var(--bw) solid var(--ink-0); box-shadow: var(--sh); padding: 12px 14px; text-align: left; animation: dropIn .5s .2s steps(6) both; }
+.chestDrop { width: 100%; display: flex; align-items: center; gap: 12px; background: var(--sage); color: var(--ink-0); border: var(--bw) solid var(--ink-0); box-shadow: var(--sh); padding: 12px 14px; text-align: left; animation: dropIn .5s .2s steps(6) both; }
 .chestDrop .ico { display: flex; }
 .chestDrop b { font-family: var(--f-head); font-size: 18px; text-transform: uppercase; }
 @keyframes dropIn { from { transform: translateY(-40px); opacity: 0; } }
@@ -277,7 +277,7 @@ body {
 .shopRow .btn { padding: 8px 12px; font-size: 12px; white-space: nowrap; }
 .chestGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .chestCell { flex-direction: column; gap: 4px; padding: 14px 6px; cursor: pointer; text-align: center; box-shadow: var(--sh-s); }
-.chestCell.gold { background: var(--orange); }
+.chestCell.gold { background: var(--sage); }
 .chestCell b { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
 .empty { text-align: center; color: var(--ink-3); padding: 18px 0; }
 .topRow .rk { width: 26px; font-family: var(--f-pixel); font-size: 20px; text-align: center; } .topRow.me { background: var(--lime); }
@@ -288,7 +288,7 @@ body {
 .openAnim .box.shake { animation: boxShake .8s steps(8) both; }
 @keyframes boxShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-8px); } 80% { transform: translateX(8px); } }
 .loot { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
-.loot span { display: inline-flex; align-items: center; gap: 8px; background: var(--orange); border: var(--bw) solid var(--ink-0); box-shadow: var(--sh-s); padding: 8px 14px; font-family: var(--f-mono); font-size: 18px; font-weight: 700; animation: popin .3s steps(4) both; }
+.loot span { display: inline-flex; align-items: center; gap: 8px; background: var(--sage); border: var(--bw) solid var(--ink-0); box-shadow: var(--sh-s); padding: 8px 14px; font-family: var(--f-mono); font-size: 18px; font-weight: 700; animation: popin .3s steps(4) both; }
 .rulesGrid { display: flex; flex-direction: column; gap: 8px; }
 .rl { display: flex; gap: 12px; align-items: flex-start; background: var(--white); color: var(--ink-0); border: 1px solid var(--ink-0); padding: 10px 12px; }
 .rl > span { width: 28px; flex: none; display: flex; justify-content: center; padding-top: 2px; }

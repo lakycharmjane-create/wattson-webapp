@@ -65,7 +65,7 @@ function setAv(sel, name, bot, cls) { $(sel).outerHTML = avatar(name, bot, cls).
 function leagueText(l, rating) { return `${l.name} · ${rating}${l.next ? " / " + l.next : ""}`; }
 function confetti(parent) {
   const box = document.createElement("div"); box.className = "confetti";
-  const cols = ["#D89058", "#F4F4F4", "#111111", "#91B28C", "#B3CAAE"];
+  const cols = ["#91B28C", "#F4F4F4", "#111111", "#C2C2C2", "#B3CAAE"];
   for (let i = 0; i < 44; i++) {
     const p = document.createElement("i");
     p.style.cssText = `left:${Math.random() * 100}%;--c:${cols[i % cols.length]};--x:${(Math.random() - .5) * 120}px;--r:${Math.random() * 720}deg;--d:${2 + Math.random() * 2}s;--w:${Math.random() * .6}s`;

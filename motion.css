@@ -33,7 +33,7 @@
 @media (hover: hover) and (pointer: fine) {
   .spot { position: relative; }
   .spot::before { content: ""; position: absolute; inset: -2px; pointer-events: none; z-index: 2; opacity: 0; padding: 2px;
-    background: radial-gradient(160px circle at var(--mx, 50%) var(--my, 50%), var(--orange), transparent 70%);
+    background: radial-gradient(160px circle at var(--mx, 50%) var(--my, 50%), var(--sage), transparent 70%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); transition: opacity .25s var(--ease); }
   .spot:hover::before { opacity: 1; }
